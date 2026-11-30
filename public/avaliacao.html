@@ -3170,6 +3170,27 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
         }
 
+        .btn-shake {
+            animation: shakeHighlight 0.45s ease-in-out;
+        }
+
+        .cta-banner-alert {
+            width: 100%;
+            background: #ffffff;
+            color: #b91c1c;
+            border: 1.5px solid #f87171;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: popInBalloon 0.3s ease;
+        }
+
         @media print {
             .eval-toast-container,
             .floating-pending-bar,
@@ -3578,12 +3599,16 @@
                     </div>
                     <div>
                         <h4>Pronto para responder às 27 questões da Avaliação?</h4>
-                        <p>Confira seus dados de identificação acima (Escola, Ano e Turma) e clique ao lado para abrir o <strong>Bloco 1 de Perguntas</strong>.</p>
+                        <p>Preencha seus dados de identificação acima (Professor, E-mail, Escola, Ano, Turma e Turno) e clique ao lado para abrir o <strong>Bloco 1 de Perguntas</strong>.</p>
                     </div>
                 </div>
                 <button type="button" class="btn-start-questions" onclick="nextStep()">
                     Responder Perguntas (Bloco 1) <i class="fas fa-arrow-right"></i>
                 </button>
+                <div id="ctaBannerAlert" class="cta-banner-alert" style="display: none;">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span id="ctaBannerAlertText">Por favor, preencha os dados de identificação acima para avançar.</span>
+                </div>
             </div>
 
             <div class="step-nav-footer" style="display: none;">
@@ -4148,7 +4173,7 @@
             <div class="footer-info">
                 <span><i class="fas fa-clock-rotate-left"></i> Última Atualização: <strong>27/11/2026 às 16:05</strong></span>
                 <span class="footer-separator">•</span>
-                <span><i class="fas fa-code-commit"></i> Commit: <code>ea7d865</code></span>
+                <span><i class="fas fa-code-commit"></i> Commit: <code>2a7582f</code></span>
                 <span class="footer-separator">•</span>
                 <span class="footer-changes" title="Última alteração no Git"><i class="fab fa-git-alt"></i> Modificação: <em>Exibir todas as questoes nos relatorios e corrigir impressao sem sobreposicao de modais</em></span>
             </div>
@@ -6070,6 +6095,23 @@
                 return;
             }
 
+            // Destaque e feedback imediato no botão da Etapa 0
+            if (currentStep === 0) {
+                const startBtn = document.querySelector('.btn-start-questions');
+                if (startBtn) {
+                    startBtn.classList.remove('btn-shake');
+                    void startBtn.offsetWidth;
+                    startBtn.classList.add('btn-shake');
+                    setTimeout(() => startBtn.classList.remove('btn-shake'), 600);
+                }
+                const ctaAlert = document.getElementById('ctaBannerAlert');
+                const ctaAlertText = document.getElementById('ctaBannerAlertText');
+                if (ctaAlert && ctaAlertText && validation.message) {
+                    ctaAlertText.textContent = validation.message;
+                    ctaAlert.style.display = 'flex';
+                }
+            }
+
             const el = validation.element;
             const card = el.closest('.question-item') || el.closest('.ident-field') || el.closest('.ident-card') || el;
 
@@ -6106,6 +6148,8 @@
             // Remove automaticamente a pulsação e o balão assim que houver preenchimento
             const clearPending = () => {
                 card.classList.remove('unanswered-friendly-pulse');
+                const ctaAlert = document.getElementById('ctaBannerAlert');
+                if (ctaAlert) ctaAlert.style.display = 'none';
                 balloon.style.opacity = '0';
                 balloon.style.transform = 'scale(0.8)';
                 balloon.style.transition = 'all 0.3s ease';
@@ -6132,6 +6176,9 @@
                     triggerBlockCelebration(currentStep);
                 }
             }
+
+            const ctaAlert = document.getElementById('ctaBannerAlert');
+            if (ctaAlert) ctaAlert.style.display = 'none';
 
             // Oculta todas as panes e ativa a selecionada
             document.querySelectorAll('.eval-step-pane').forEach((pane, idx) => {
