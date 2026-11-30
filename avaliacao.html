@@ -3602,7 +3602,7 @@
                         <p>Preencha seus dados de identificação acima (Professor, E-mail, Escola, Ano, Turma e Turno) e clique ao lado para abrir o <strong>Bloco 1 de Perguntas</strong>.</p>
                     </div>
                 </div>
-                <button type="button" class="btn-start-questions" onclick="nextStep()">
+                <button type="button" class="btn-start-questions" onclick="window.startEvaluationQuestions()">
                     Responder Perguntas (Bloco 1) <i class="fas fa-arrow-right"></i>
                 </button>
                 <div id="ctaBannerAlert" class="cta-banner-alert" style="display: none;">
@@ -3616,7 +3616,7 @@
                     <i class="fas fa-id-badge text-primary"></i> Chamada oficial do encontro
                 </div>
                 <span class="step-counter-text">Etapa <strong>1</strong> de 7</span>
-                <button type="button" class="btn btn-primary" onclick="nextStep()" style="font-weight: 700;">
+                <button type="button" class="btn btn-primary" onclick="window.startEvaluationQuestions()" style="font-weight: 700;">
                     Avançar para o Bloco 1 <i class="fas fa-arrow-right"></i>
                 </button>
             </div>
@@ -4171,11 +4171,11 @@
         <!-- Rodapé de Informações de Atualização (Git) -->
         <footer class="app-footer" style="margin-top: 30px;">
             <div class="footer-info">
-                <span><i class="fas fa-clock-rotate-left"></i> Última Atualização: <strong>30/11/2026 às 14:43</strong></span>
+                <span><i class="fas fa-clock-rotate-left"></i> Última Atualização: <strong>30/11/2026 às 15:01</strong></span>
                 <span class="footer-separator">•</span>
-                <span><i class="fas fa-code-commit"></i> Commit: <code>3ef6b81</code></span>
+                <span><i class="fas fa-code-commit"></i> Commit: <code>865de03</code></span>
                 <span class="footer-separator">•</span>
-                <span class="footer-changes" title="Última alteração no Git"><i class="fab fa-git-alt"></i> Modificação: <em>Exibir alerta visual e animacao de aviso ao tentar avancar com campos de identificacao pendentes</em></span>
+                <span class="footer-changes" title="Última alteração no Git"><i class="fab fa-git-alt"></i> Modificação: <em>Atualizar rodape com hash oficial do commit 3ef6b81</em></span>
             </div>
         </footer>
     </div>
@@ -4208,8 +4208,8 @@
                 <button type="button" class="btn btn-secondary" onclick="window.print()">
                     <i class="fas fa-print"></i> Imprimir
                 </button>
-                <button type="button" class="btn btn-primary" onclick="document.getElementById('successModal').style.display = 'none'; window.scrollTo({top: 0, behavior: 'smooth'});">
-                    <i class="fas fa-check"></i> Concluir
+                <button type="button" class="btn btn-primary" onclick="if (window.startNewEvaluationFlow) window.startNewEvaluationFlow(); else { document.getElementById('successModal').style.display = 'none'; window.location.reload(); }">
+                    <i class="fas fa-check"></i> Concluir & Liberar Máquina
                 </button>
             </div>
         </div>
@@ -6164,16 +6164,25 @@
         window.goToStep = (targetStep, skipValidation = false) => {
             if (targetStep < 0 || targetStep >= TOTAL_STEPS) return;
 
-            // Se estiver tentando avançar além da etapa atual, valida a etapa atual de forma amigável
-            if (!skipValidation && targetStep > currentStep) {
-                const validation = validateStep(currentStep);
+            // Sincroniza sempre currentStep com a pane visualmente ativa no DOM
+            const activePane = document.querySelector('.eval-step-pane.active');
+            let fromStep = currentStep;
+            if (activePane && activePane.id) {
+                const parsed = parseInt(activePane.id.replace('step-pane-', ''), 10);
+                if (!isNaN(parsed)) fromStep = parsed;
+            }
+            currentStep = fromStep;
+
+            // Se estiver tentando avançar além da etapa atual, valida a etapa de origem
+            if (!skipValidation && targetStep > fromStep) {
+                const validation = validateStep(fromStep);
                 if (!validation.valid) {
                     highlightUnanswered(validation);
                     return;
                 }
                 // Celebra a conclusão do bloco que acabou de ser finalizado
                 if (typeof triggerBlockCelebration === 'function') {
-                    triggerBlockCelebration(currentStep);
+                    triggerBlockCelebration(fromStep);
                 }
             }
 
@@ -6206,12 +6215,89 @@
             }
         };
 
+        window.startEvaluationQuestions = () => {
+            // Força a identificação como etapa 0
+            currentStep = 0;
+
+            const validation = validateStep(0);
+            if (!validation.valid) {
+                highlightUnanswered(validation);
+                return;
+            }
+
+            // Atualiza os dados do docente atual com os valores oficiais do formulário
+            const prof = document.getElementById('eval-professor');
+            const email = document.getElementById('eval-email');
+            const escola = document.getElementById('eval-escola');
+            const ano = document.getElementById('eval-ano');
+            const turma = document.getElementById('eval-turma');
+            const periodo = document.getElementById('eval-periodo');
+
+            if (prof && email && escola && ano && turma && periodo) {
+                setAuthenticatedTeacher({
+                    nome: prof.value.trim().toUpperCase(),
+                    email: email.value.trim().toLowerCase(),
+                    escola: escola.value,
+                    ano: ano.value,
+                    turma: turma.value,
+                    turno: periodo.value,
+                    turmas: turma.value ? `${ano.value} ${turma.value}` : '',
+                    isGoogle: false
+                });
+            }
+
+            if (typeof triggerBlockCelebration === 'function') {
+                triggerBlockCelebration(0);
+            }
+
+            goToStep(1, true);
+        };
+
         window.nextStep = () => {
+            const activePane = document.querySelector('.eval-step-pane.active');
+            let fromStep = currentStep;
+            if (activePane && activePane.id) {
+                const parsed = parseInt(activePane.id.replace('step-pane-', ''), 10);
+                if (!isNaN(parsed)) fromStep = parsed;
+            }
+            currentStep = fromStep;
+
+            if (currentStep === 0) {
+                window.startEvaluationQuestions();
+                return;
+            }
+
             goToStep(currentStep + 1);
         };
 
         window.prevStep = () => {
+            const activePane = document.querySelector('.eval-step-pane.active');
+            let fromStep = currentStep;
+            if (activePane && activePane.id) {
+                const parsed = parseInt(activePane.id.replace('step-pane-', ''), 10);
+                if (!isNaN(parsed)) fromStep = parsed;
+            }
+            currentStep = fromStep;
+
             goToStep(Math.max(0, currentStep - 1), true);
+        };
+
+        window.startNewEvaluationFlow = () => {
+            localStorage.removeItem(DRAFT_KEY);
+            sessionStorage.removeItem(DRAFT_KEY);
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            currentDocente = null;
+            const form = document.getElementById('evaluationForm');
+            if (form) form.reset();
+            const modal = document.getElementById('successModal');
+            if (modal) modal.style.display = 'none';
+            hideAlreadySubmittedCard();
+            currentStep = 0;
+            goToStep(0, true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (typeof showToast === 'function') {
+                showToast("Pronto para iniciar uma nova avaliação!", "info");
+            }
         };
 
         // ==========================================================================
