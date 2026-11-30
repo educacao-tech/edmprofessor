@@ -3191,6 +3191,19 @@
             animation: popInBalloon 0.3s ease;
         }
 
+        .input-error-highlight {
+            border-color: #e11d48 !important;
+            box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.28) !important;
+            background-color: #fff1f2 !important;
+            animation: shakeHighlight 0.4s ease-in-out !important;
+        }
+
+        html[data-theme="dark"] .input-error-highlight {
+            background-color: rgba(225, 29, 72, 0.18) !important;
+            border-color: #f43f5e !important;
+            box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.35) !important;
+        }
+
         @media print {
             .eval-toast-container,
             .floating-pending-bar,
@@ -5318,9 +5331,8 @@
             window.openAuthGateModal();
         };
 
-        // Verificar resultado de redirect (se aplicável para celulares)
-        try {
-            const redirectResult = await getRedirectResult(auth);
+        // Verificar resultado de redirect (se aplicável para celulares) - Não-bloqueante
+        getRedirectResult(auth).then(redirectResult => {
             if (redirectResult && redirectResult.user) {
                 const user = redirectResult.user;
                 const matched = findTeacherInCache(user.email, user.displayName);
@@ -5333,9 +5345,9 @@
                     isGoogle: true
                 });
             }
-        } catch (e) {
+        }).catch(e => {
             console.warn("Aviso getRedirectResult:", e);
-        }
+        });
 
         // Se o usuário já clicou em perfil recente antes da conclusão do carregamento do módulo
         if (window._pendingQuickProfile) {
@@ -6135,13 +6147,6 @@
             // Força a identificação como etapa 0
             currentStep = 0;
 
-            const validation = validateStep(0);
-            if (!validation.valid) {
-                highlightUnanswered(validation);
-                return;
-            }
-
-            // Atualiza os dados do docente atual com os valores oficiais do formulário
             const prof = document.getElementById('eval-professor');
             const email = document.getElementById('eval-email');
             const escola = document.getElementById('eval-escola');
@@ -6149,18 +6154,73 @@
             const turma = document.getElementById('eval-turma');
             const periodo = document.getElementById('eval-periodo');
 
-            if (prof && email && escola && ano && turma && periodo) {
-                setAuthenticatedTeacher({
-                    nome: prof.value.trim().toUpperCase(),
-                    email: email.value.trim().toLowerCase(),
-                    escola: escola.value,
-                    ano: ano.value,
-                    turma: turma.value,
-                    turno: periodo.value,
-                    turmas: turma.value ? `${ano.value} ${turma.value}` : '',
-                    isGoogle: false
+            const missing = [];
+            if (!prof?.value.trim()) missing.push({ el: prof, name: 'Professor(a)' });
+            if (!email?.value.trim()) missing.push({ el: email, name: 'E-mail' });
+            if (!escola?.value) missing.push({ el: escola, name: 'Escola' });
+            if (!ano?.value) missing.push({ el: ano, name: 'Ano' });
+            if (!turma?.value) missing.push({ el: turma, name: 'Turma' });
+            if (!periodo?.value) missing.push({ el: periodo, name: 'Período / Turno' });
+
+            if (missing.length > 0) {
+                // Destaca diretamente todos os campos pendentes com borda vermelha e pulso
+                missing.forEach(item => {
+                    if (item.el) {
+                        item.el.classList.add('input-error-highlight');
+                        item.el.closest('.ident-field')?.classList.add('unanswered-friendly-pulse');
+                        const clearPendingItem = () => {
+                            item.el.classList.remove('input-error-highlight');
+                            item.el.closest('.ident-field')?.classList.remove('unanswered-friendly-pulse');
+                            item.el.removeEventListener('input', clearPendingItem);
+                            item.el.removeEventListener('change', clearPendingItem);
+                        };
+                        item.el.addEventListener('input', clearPendingItem);
+                        item.el.addEventListener('change', clearPendingItem);
+                    }
                 });
+
+                // Alerta explicativo no banner azul
+                const ctaAlert = document.getElementById('ctaBannerAlert');
+                const ctaAlertText = document.getElementById('ctaBannerAlertText');
+                const missingNames = missing.map(m => m.name).join(', ');
+                const msg = `Por favor, selecione: ${missingNames} para liberar as perguntas.`;
+                if (ctaAlert && ctaAlertText) {
+                    ctaAlertText.textContent = msg;
+                    ctaAlert.style.display = 'flex';
+                }
+
+                // Shake no botão
+                const startBtn = document.querySelector('.btn-start-questions');
+                if (startBtn) {
+                    startBtn.classList.remove('btn-shake');
+                    void startBtn.offsetWidth;
+                    startBtn.classList.add('btn-shake');
+                    setTimeout(() => startBtn.classList.remove('btn-shake'), 600);
+                }
+
+                // Rola suavemente até o primeiro campo pendente e foca
+                if (missing[0]?.el) {
+                    missing[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    try { missing[0].el.focus({ preventScroll: true }); } catch (e) {}
+                }
+
+                if (typeof showToast === 'function') {
+                    showToast(msg, "warning");
+                }
+                return;
             }
+
+            // Atualiza os dados do docente atual com os valores oficiais do formulário
+            setAuthenticatedTeacher({
+                nome: prof.value.trim().toUpperCase(),
+                email: email.value.trim().toLowerCase(),
+                escola: escola.value,
+                ano: ano.value,
+                turma: turma.value,
+                turno: periodo.value,
+                turmas: turma.value ? `${ano.value} ${turma.value}` : '',
+                isGoogle: false
+            });
 
             if (typeof triggerBlockCelebration === 'function') {
                 triggerBlockCelebration(0);
