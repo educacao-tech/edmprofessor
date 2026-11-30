@@ -4171,11 +4171,11 @@
         <!-- Rodapé de Informações de Atualização (Git) -->
         <footer class="app-footer" style="margin-top: 30px;">
             <div class="footer-info">
-                <span><i class="fas fa-clock-rotate-left"></i> Última Atualização: <strong>30/11/2026 às 15:21</strong></span>
+                <span><i class="fas fa-clock-rotate-left"></i> Última Atualização: <strong>30/11/2026 às 15:22</strong></span>
                 <span class="footer-separator">•</span>
-                <span><i class="fas fa-code-commit"></i> Commit: <code>de5d53f</code></span>
+                <span><i class="fas fa-code-commit"></i> Commit: <code>74f69e1</code></span>
                 <span class="footer-separator">•</span>
-                <span class="footer-changes" title="Última alteração no Git"><i class="fab fa-git-alt"></i> Modificação: <em>Corrigir descompasso de currentStep e garantir transicao direta para Bloco 1 em multiplas avaliacoes</em></span>
+                <span class="footer-changes" title="Última alteração no Git"><i class="fab fa-git-alt"></i> Modificação: <em>Atualizar rodape com hash oficial do commit de5d53f</em></span>
             </div>
         </footer>
     </div>
@@ -4338,14 +4338,6 @@
                 <span class="btn-google-badge"><i class="fas fa-bolt"></i> 1 Toque</span>
             </button>
 
-            <!-- Seção de Perfis Recentes (aparece se houver histórico local) -->
-            <div id="quickRecentProfilesWrap" style="display: none; margin-top: 18px;">
-                <span style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px;">
-                    <i class="fas fa-clock-rotate-left"></i> Perfis Recentes neste Dispositivo:
-                </span>
-                <div id="quickRecentProfilesList" class="quick-profiles-list"></div>
-            </div>
-
             <div class="auth-divider">
                 <span>ou identificação rápida</span>
             </div>
@@ -4390,7 +4382,7 @@
         </div>
     </div>
 
-    <!-- Script Imediato: Abre o Modal de Identificação e Carrega Perfis Recentes no Carregamento -->
+    <!-- Script Imediato: Abre o Modal de Identificação no Carregamento -->
     <script>
         (function() {
             try {
@@ -4398,47 +4390,6 @@
                 const modal = document.getElementById('authGateModal');
                 if (!activeSession && modal) {
                     modal.style.display = 'block';
-                    const wrap = document.getElementById('quickRecentProfilesWrap');
-                    const list = document.getElementById('quickRecentProfilesList');
-                    if (wrap && list) {
-                        let recents = JSON.parse(localStorage.getItem('edm_recent_profiles') || '[]');
-                        const oldSession = localStorage.getItem('edm_docente_session');
-                        if (oldSession) {
-                            try {
-                                const parsed = JSON.parse(oldSession);
-                                if (parsed && parsed.email && !recents.some(r => (r.email || '').toLowerCase() === parsed.email.toLowerCase())) {
-                                    recents.unshift({ nome: parsed.nome, email: parsed.email, escola: parsed.escola || '' });
-                                }
-                            } catch(e) {}
-                        }
-                        if (recents && recents.length > 0) {
-                            wrap.style.display = 'block';
-                            list.innerHTML = '';
-                            recents.forEach(r => {
-                                const btn = document.createElement('button');
-                                btn.type = 'button';
-                                btn.className = 'quick-profile-chip';
-                                btn.onclick = function() {
-                                    if (window.selectQuickProfile) {
-                                        window.selectQuickProfile(r.nome, r.email, r.escola || '');
-                                    } else {
-                                        window._pendingQuickProfile = { nome: r.nome, email: r.email, escola: r.escola || '' };
-                                    }
-                                };
-                                const safeNome = String(r.nome || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
-                                const safeEmail = String(r.email || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
-                                const safeEscola = r.escola ? ' • ' + String(r.escola).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]) : '';
-                                btn.innerHTML = `
-                                    <div class="quick-chip-info">
-                                        <span class="quick-chip-name">${safeNome}</span>
-                                        <span class="quick-chip-email">${safeEmail}${safeEscola}</span>
-                                    </div>
-                                    <span class="quick-chip-action"><i class="fas fa-arrow-right"></i> Usar</span>
-                                `;
-                                list.appendChild(btn);
-                            });
-                        }
-                    }
                 }
             } catch (err) {}
         })();
@@ -5198,45 +5149,10 @@
             });
         }
 
-        // Renderiza perfis recentes no modal de identificação rápida
+        // Renderiza perfis recentes no modal de identificação rápida (desativado a pedido)
         function renderRecentProfiles() {
             const wrap = document.getElementById('quickRecentProfilesWrap');
-            const list = document.getElementById('quickRecentProfilesList');
-            if (!wrap || !list) return;
-
-            try {
-                let recents = JSON.parse(localStorage.getItem(RECENT_PROFILES_KEY) || '[]');
-                const saved = localStorage.getItem(AUTH_SESSION_KEY);
-                if (saved) {
-                    try {
-                        const parsed = JSON.parse(saved);
-                        if (parsed && parsed.email && !recents.some(r => (r.email || '').toLowerCase() === parsed.email.toLowerCase())) {
-                            recents.unshift({
-                                nome: parsed.nome,
-                                email: parsed.email,
-                                escola: parsed.escola || ''
-                            });
-                        }
-                    } catch (e) {}
-                }
-
-                if (recents && recents.length > 0) {
-                    wrap.style.display = 'block';
-                    list.innerHTML = recents.map(r => `
-                        <button type="button" class="quick-profile-chip" onclick="window.selectQuickProfile('${escapeHtml(r.nome)}', '${escapeHtml(r.email)}', '${escapeHtml(r.escola || '')}')">
-                            <div class="quick-chip-info">
-                                <span class="quick-chip-name">${escapeHtml(r.nome)}</span>
-                                <span class="quick-chip-email">${escapeHtml(r.email)} ${r.escola ? '• ' + escapeHtml(r.escola) : ''}</span>
-                            </div>
-                            <span class="quick-chip-action"><i class="fas fa-arrow-right"></i> Usar</span>
-                        </button>
-                    `).join('');
-                } else {
-                    wrap.style.display = 'none';
-                }
-            } catch (e) {
-                wrap.style.display = 'none';
-            }
+            if (wrap) wrap.style.display = 'none';
         }
 
         function escapeHtml(str) {
