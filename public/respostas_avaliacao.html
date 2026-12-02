@@ -2244,6 +2244,7 @@
             const tbody = document.getElementById('answersTbody');
             tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Atualizando dados...</td></tr>`;
 
+            let loadedFromFirestore = false;
             try {
                 const snap = await getDocs(collection(db, "avaliacoes_2026"));
                 allAvaliacoes = [];
@@ -2251,38 +2252,29 @@
                     const data = docSnap.data();
                     allAvaliacoes.push({ id: docSnap.id, ...data });
                 });
-
-                // Ordenar do mais recente para o mais antigo
-                allAvaliacoes.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-                updateKPIs();
-                renderTable(allAvaliacoes);
-                renderExecutiveCharts();
-                renderQualitativeAnswers();
-
-                // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
-                try {
-                    const snapDrafts = await getDocs(collection(db, "rascunhos_avaliacoes_2026"));
-                    const iniciadasEl = document.getElementById('iniciadasCount');
-                    if (iniciadasEl) iniciadasEl.textContent = snapDrafts.size;
-                } catch (e) {}
+                loadedFromFirestore = true;
             } catch (err) {
-                console.error("Erro ao carregar do Firestore:", err);
-                // Fallback para backup local no localStorage
+                console.error("Erro ao carregar avaliacoes_2026 do Firestore:", err);
+                // Fallback para backup local no localStorage apenas se a leitura do Firestore falhar
                 const local = JSON.parse(localStorage.getItem('edm_avaliacoes_submetidas') || '[]');
                 allAvaliacoes = local;
-                updateKPIs();
-                renderTable(allAvaliacoes);
-                renderExecutiveCharts();
-                renderQualitativeAnswers();
-
-                // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
-                try {
-                    const snapDrafts = await getDocs(collection(db, "rascunhos_avaliacoes_2026"));
-                    const iniciadasEl = document.getElementById('iniciadasCount');
-                    if (iniciadasEl) iniciadasEl.textContent = snapDrafts.size;
-                } catch (e) {}
             }
+
+            // Ordenar do mais recente para o mais antigo
+            allAvaliacoes.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+            // Renderiza cada seção de forma isolada para que um erro em gráficos nunca apague a tabela
+            try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
+            try { renderTable(allAvaliacoes); } catch (e) { console.error("Erro em renderTable:", e); }
+            try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
+            try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
+
+            // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
+            try {
+                const snapDrafts = await getDocs(collection(db, "rascunhos_avaliacoes_2026"));
+                const iniciadasEl = document.getElementById('iniciadasCount');
+                if (iniciadasEl) iniciadasEl.textContent = snapDrafts.size;
+            } catch (e) {}
         };
 
                 // Atualiza opções do filtro de escolas nos gráficos executivos
@@ -3853,12 +3845,17 @@
             });
             chartInstances = {};
 
+            const toSafeStr = (val) => {
+                if (Array.isArray(val)) return val.join(', ').trim();
+                return String(val || '').trim();
+            };
+
             // 1. Gráfico Q1 - Planejamento
             const ctxQ1 = document.getElementById('chartQ1')?.getContext('2d');
             if (ctxQ1) {
                 const countsQ1 = { "Excelente": 0, "Bom": 0, "Regular": 0, "Precisa melhorar": 0 };
                 sourceAvaliacoes.forEach(a => {
-                    const v = (a.respostas?.q1 || '').trim();
+                    const v = toSafeStr(a.respostas?.q1);
                     if (countsQ1[v] !== undefined) countsQ1[v]++;
                 });
 
@@ -3893,7 +3890,7 @@
                     "Em dúvida": 0
                 };
                 sourceAvaliacoes.forEach(a => {
-                    const v = (a.respostas?.q27 || '').toLowerCase();
+                    const v = toSafeStr(a.respostas?.q27 || a.respostas?.q22).toLowerCase();
                     if (v.includes('com certeza')) countsQ27["Sim, com certeza"]++;
                     else if (v.includes('provavelmente') || v.includes('dependendo')) countsQ27["Provavelmente sim"]++;
                     else if (v.includes('não')) countsQ27["Não pretendo"]++;
@@ -3926,7 +3923,7 @@
             if (ctxQ9) {
                 const countsQ9 = { "Excelente": 0, "Bom": 0, "Regular": 0, "Insatisfatório": 0 };
                 sourceAvaliacoes.forEach(a => {
-                    const v = (a.respostas?.q9 || '').trim();
+                    const v = toSafeStr(a.respostas?.q9);
                     if (countsQ9[v] !== undefined) countsQ9[v]++;
                 });
 
