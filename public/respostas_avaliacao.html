@@ -5157,7 +5157,10 @@
                                     <span>Último salvamento: ${savedAt}</span>
                                 </div>
                             </div>
-                            <div>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="efetivarRascunhoDocenteAdmin('${item.docId}')" style="background: #10b981; border-color: #059669; font-weight: 700; font-size: 0.78rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;" title="Converter este rascunho em avaliação oficial enviada e confirmar presença">
+                                    <i class="fas fa-paper-plane"></i> Efetivar Envio
+                                </button>
                                 <button type="button" class="btn btn-danger btn-sm" onclick="reiniciarRascunhoDocenteAdmin('${item.docId}', '${escapeHtml(email)}', '${escapeHtml(nome)}')" style="font-weight: 700; font-size: 0.78rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;" title="Reiniciar avaliação deste docente">
                                     <i class="fas fa-rotate-left"></i> Reiniciar
                                 </button>
@@ -5170,6 +5173,93 @@
             } catch (err) {
                 console.error("Erro ao carregar rascunhos:", err);
                 container.innerHTML = `<div style="text-align: center; padding: 20px; color: #ef4444;"><i class="fas fa-exclamation-triangle"></i> Erro ao carregar rascunhos: ${escapeHtml(err.message)}</div>`;
+            }
+        };
+
+        window.efetivarRascunhoDocenteAdmin = async (docId) => {
+            try {
+                const draftRef = doc(db, "rascunhos_avaliacoes_2026", docId);
+                const snap = await getDoc(draftRef);
+                if (!snap.exists()) {
+                    alert("Rascunho não encontrado no Firestore.");
+                    return;
+                }
+                const d = snap.data();
+                const professorVal = (d.professor || d['eval-professor'] || d._docente?.nome || 'DOCENTE').toUpperCase().trim();
+                const emailVal = (d.email || d['eval-email'] || d._docente?.email || '').toLowerCase().trim();
+                const escolaVal = (d.escola || d['eval-escola'] || d._docente?.escola || '').toUpperCase().trim();
+                const anoVal = (d['eval-ano'] || d._docente?.ano || '').toUpperCase().trim();
+                const turmaVal = (d['eval-turma'] || d._docente?.turma || '').toUpperCase().trim();
+                const periodoVal = (d['eval-periodo'] || d._docente?.turno || '').toUpperCase().trim();
+                const turmasCompostasVal = [anoVal, turmaVal ? `Turma ${turmaVal}` : '', periodoVal ? `(${periodoVal})` : ''].filter(Boolean).join(' ');
+
+                // Extrai todas as respostas q1..qN do rascunho
+                const respostas = {};
+                const ignoredKeys = new Set(['eval-escola', 'eval-professor', 'eval-email', 'eval-ano', 'eval-turma', 'eval-periodo', 'eval-turmas', 'eval-data', 'email', 'professor', 'escola']);
+                Object.keys(d).forEach(k => {
+                    if (k.startsWith('_') || ignoredKeys.has(k)) return;
+                    if (d[k] !== undefined && d[k] !== null && d[k] !== '') {
+                        respostas[k] = d[k];
+                    }
+                });
+
+                const qtdResp = Object.keys(respostas).length;
+                if (!confirm(`Deseja efetivar o envio oficial da avaliação de "${professorVal}" (${emailVal})?\n\nRespostas encontradas no rascunho: ${qtdResp}\nEscola: ${escolaVal || '-'}\n\nIsso gravará a avaliação em "avaliacoes_2026", confirmará a presença e removerá o rascunho.`)) {
+                    return;
+                }
+
+                const now = new Date();
+                const dateStrBR = now.toLocaleDateString('pt-BR');
+                const timeStrBR = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const protocoloCode = 'EDM-2026-' + Math.floor(100000 + Math.random() * 900000);
+                const finalDocId = emailVal ? emailVal.replace(/[^a-z0-9]/g, '_') : docId;
+
+                const payloadAvaliacao = {
+                    escola: escolaVal,
+                    professor: professorVal,
+                    email: emailVal,
+                    ano: anoVal,
+                    turma: turmaVal,
+                    periodo: periodoVal,
+                    turmas: turmasCompostasVal,
+                    dataAvaliacao: d['eval-data'] || now.toISOString().slice(0, 10),
+                    createdAt: d._savedAt || now.toISOString(),
+                    protocolo: protocoloCode,
+                    presencaEncontro: true,
+                    isGoogleAuth: !!d._docente?.isGoogle,
+                    tipo: 'avaliacao_e_presenca',
+                    efetivadoPorAdmin: true,
+                    respostas
+                };
+
+                await setDoc(doc(db, "avaliacoes_2026", finalDocId), payloadAvaliacao);
+
+                try {
+                    await setDoc(doc(db, "presencas", 'presenca_' + finalDocId), {
+                        professor: professorVal,
+                        email: emailVal,
+                        escola: escolaVal,
+                        ano: anoVal,
+                        turma: turmaVal,
+                        periodo: periodoVal,
+                        data: dateStrBR,
+                        timestamp: `${dateStrBR} às ${timeStrBR}`,
+                        authCode: protocoloCode,
+                        origem: 'avaliacao_anual_edm',
+                        tipo: 'avaliacao_e_presenca',
+                        createdAt: now.toISOString()
+                    });
+                } catch (e) {
+                    console.warn("Aviso ao registrar presença ao efetivar rascunho:", e);
+                }
+
+                await deleteDoc(draftRef);
+                alert(`Avaliação de ${professorVal} efetivada com sucesso!\nProtocolo gerado: ${protocoloCode}`);
+                await window.loadRascunhosListAdmin();
+                await window.loadAvaliacoes();
+            } catch (err) {
+                console.error("Erro ao efetivar rascunho:", err);
+                alert("Erro ao efetivar envio: " + (err.message || err));
             }
         };
 

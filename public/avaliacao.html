@@ -6947,6 +6947,7 @@
         };
 
         function saveDraft() {
+            if (window._evaluationSubmitted) return;
             if (document.body.classList.contains('print-blank-mode')) return;
             const form = document.getElementById('evaluationForm');
             if (!form) return;
@@ -7410,32 +7411,72 @@
                 };
 
                 const docId = emailVal.toLowerCase().replace(/[^a-z0-9]/g, '_');
-                try {
-                    // 1. Salva Avaliação Anual em avaliacoes_2026 usando docId exclusivo do professor
-                    await setDoc(doc(db, "avaliacoes_2026", docId), payloadAvaliacao);
-                    console.log("Avaliação salva com sucesso!");
 
-                    // 2. Registra Presença Oficial na coleção presencas (compatível com lista_presenca)
-                    try {
-                        const presencaDocId = 'presenca_' + docId;
-                        await setDoc(doc(db, "presencas", presencaDocId), payloadPresenca);
-                        console.log("Presença oficial no Encontro computada com sucesso!");
-                    } catch (presencaErr) {
-                        console.warn("Aviso ao registrar presença oficial:", presencaErr);
-                    }
-                } catch (firestoreErr) {
-                    console.warn("Firestore offline ou restrito, guardando backup local:", firestoreErr);
-                    const savedAll = JSON.parse(localStorage.getItem('edm_avaliacoes_submetidas') || '[]');
-                    savedAll.push(payloadAvaliacao);
-                    localStorage.setItem('edm_avaliacoes_submetidas', JSON.stringify(savedAll));
+                // Cancela qualquer agendamento de rascunho pendente para não recriar o rascunho após envio
+                if (typeof cloudDraftTimer !== 'undefined') {
+                    clearTimeout(cloudDraftTimer);
                 }
+
+                // 1. Gravação OBRIGATÓRIA da Avaliação Anual no Firestore (sem falso positivo em caso de falha)
+                let savedToCloud = false;
+                let cloudError = null;
+                try {
+                    await setDoc(doc(db, "avaliacoes_2026", docId), payloadAvaliacao);
+                    savedToCloud = true;
+                    console.log("Avaliação salva com sucesso no Firestore (setDoc)!");
+                } catch (setDocErr) {
+                    console.warn("setDoc em avaliacoes_2026 falhou, tentando addDoc como contingência:", setDocErr);
+                    cloudError = setDocErr;
+                    try {
+                        await addDoc(collection(db, "avaliacoes_2026"), payloadAvaliacao);
+                        savedToCloud = true;
+                        console.log("Avaliação salva com sucesso no Firestore (addDoc)!");
+                    } catch (addDocErr) {
+                        console.error("Falha ao gravar avaliacoes_2026 no Firestore:", addDocErr);
+                        cloudError = addDocErr;
+                    }
+                }
+
+                if (!savedToCloud) {
+                    // Mantém backup local de segurança, mas NÃO confirma presença nem fecha como enviado
+                    try {
+                        const savedAll = JSON.parse(localStorage.getItem('edm_avaliacoes_submetidas') || '[]');
+                        savedAll.push(payloadAvaliacao);
+                        localStorage.setItem('edm_avaliacoes_submetidas', JSON.stringify(savedAll));
+                    } catch (e) {}
+
+                    const errCode = cloudError?.code ? ` (${cloudError.code})` : '';
+                    alert(
+                        `ATENÇÃO: Sua avaliação NÃO pôde ser gravada no servidor da Secretaria${errCode}.\n\n` +
+                        `Suas respostas continuam salvas neste dispositivo. Verifique sua conexão com a internet e clique novamente em "Enviar Avaliação 2026".\n\n` +
+                        `Se o erro persistir, avise a coordenação de EDM informando o código: ${cloudError?.code || cloudError?.message || 'erro_rede'}`
+                    );
+                    return;
+                }
+
+                // 2. Registra Presença Oficial na coleção presencas (compatível com lista_presenca)
+                try {
+                    const presencaDocId = 'presenca_' + docId;
+                    await setDoc(doc(db, "presencas", presencaDocId), payloadPresenca);
+                    console.log("Presença oficial no Encontro computada com sucesso!");
+                } catch (presencaErr) {
+                    console.warn("setDoc em presencas falhou, tentando addDoc:", presencaErr);
+                    try {
+                        await addDoc(collection(db, "presencas"), payloadPresenca);
+                    } catch (e2) {
+                        console.warn("Aviso ao registrar presença oficial:", e2);
+                    }
+                }
+
+                // Marca avaliação como oficialmente enviada para impedir novos salvamentos de rascunho
+                window._evaluationSubmitted = true;
 
                 // Salva registro local da avaliação enviada por este e-mail
                 try {
                     localStorage.setItem('edm_avaliacao_enviada_' + docId, JSON.stringify(payloadAvaliacao));
                 } catch (e) {}
 
-                // Atualiza status do Card de Presença para Confirmado
+                // Atualiza status do Card de Presença e barra de progresso para Enviado
                 const presenceBadge = document.getElementById('presenceStatusBadge');
                 if (presenceBadge) {
                     presenceBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
@@ -7443,13 +7484,24 @@
                     presenceBadge.style.borderColor = 'rgba(16, 185, 129, 0.3)';
                     presenceBadge.innerHTML = '<i class="fas fa-check-double"></i> Presença no Encontro CONFIRMADA';
                 }
+                const estTimeEl = document.getElementById('evalEstTime');
+                if (estTimeEl) {
+                    estTimeEl.innerHTML = '<i class="fas fa-check-double" style="color: #059669;"></i> Avaliação enviada!';
+                    estTimeEl.style.color = '#059669';
+                }
+                const statusBadgeEl = document.getElementById('evalProgressStatusBadge');
+                if (statusBadgeEl) {
+                    statusBadgeEl.innerHTML = '<i class="fas fa-check-double"></i> Avaliação Enviada com Sucesso!';
+                }
 
                 // Limpa rascunho local e na nuvem
                 localStorage.removeItem(DRAFT_KEY);
                 const emailForDraft = emailVal || currentDocente?.email;
                 if (emailForDraft) {
-                    const docId = emailForDraft.toLowerCase().replace(/[^a-z0-9]/g, '_');
-                    deleteDoc(doc(db, "rascunhos_avaliacoes_2026", docId)).catch(() => {});
+                    const draftDocId = emailForDraft.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                    try {
+                        await deleteDoc(doc(db, "rascunhos_avaliacoes_2026", draftDocId));
+                    } catch (e) {}
                 }
 
                 // Exibe modal de confirmação comemorativo
