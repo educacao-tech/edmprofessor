@@ -6856,9 +6856,15 @@
         function queueCloudDraftSync(data) {
             clearTimeout(cloudDraftTimer);
             cloudDraftTimer = setTimeout(async () => {
-                const email = currentDocente?.email || document.getElementById('eval-email')?.value.trim();
-                if (!email) return;
-                const docId = email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                if (window._evaluationSubmitted) return;
+                const email = (currentDocente?.email || document.getElementById('eval-email')?.value || '').trim().toLowerCase();
+                // Só sincroniza na nuvem com e-mail completo válido (evita rascunhos órfãos como "carla" durante a digitação)
+                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+                // Evita criar rascunho vazio na nuvem antes do docente iniciar os blocos de perguntas
+                const hasAnyAnswer = Object.keys(data || {}).some(k => /^q\d+/i.test(k) && data[k] !== '' && data[k] !== null && data[k] !== undefined);
+                if (!hasAnyAnswer && (data?._currentStep || 0) === 0) return;
+
+                const docId = email.replace(/[^a-z0-9]/g, '_');
                 try {
                     await setDoc(doc(db, "rascunhos_avaliacoes_2026", docId), {
                         ...data,

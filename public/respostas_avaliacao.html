@@ -5142,6 +5142,8 @@
                     const escola = item.escola || item['eval-escola'] || item._docente?.escola || '-';
                     const stepNum = (typeof item._currentStep === 'number') ? (item._currentStep + 1) : 1;
                     const savedAt = item._savedAt ? new Date(item._savedAt).toLocaleString('pt-BR') : 'Data não registrada';
+                    const qtdRespostas = Object.keys(item).filter(k => /^q\d+/i.test(k) && item[k] !== '' && item[k] !== null && item[k] !== undefined).length;
+                    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
                     html += `
                         <div style="background: var(--zebra-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -5152,17 +5154,20 @@
                                 <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
                                     <span><i class="fas fa-envelope"></i> ${escapeHtml(email)}</span> • <span><i class="fas fa-school"></i> ${escapeHtml(escola)}</span>
                                 </div>
-                                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 4px; display: flex; gap: 8px; align-items: center;">
+                                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                                     <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.70rem; padding: 2px 6px;">Etapa ${stepNum} de 7</span>
+                                    <span class="badge" style="background: ${qtdRespostas > 0 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.2)'}; color: ${qtdRespostas > 0 ? '#059669' : '#64748b'}; font-size: 0.70rem; padding: 2px 6px;">${qtdRespostas} ${qtdRespostas === 1 ? 'resposta' : 'respostas'}</span>
+                                    ${!emailValido ? '<span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; font-size: 0.70rem; padding: 2px 6px;">Rascunho parcial (e-mail incompleto)</span>' : ''}
                                     <span>Último salvamento: ${savedAt}</span>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                ${qtdRespostas > 0 ? `
                                 <button type="button" class="btn btn-primary btn-sm" onclick="efetivarRascunhoDocenteAdmin('${item.docId}')" style="background: #10b981; border-color: #059669; font-weight: 700; font-size: 0.78rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;" title="Converter este rascunho em avaliação oficial enviada e confirmar presença">
                                     <i class="fas fa-paper-plane"></i> Efetivar Envio
-                                </button>
-                                <button type="button" class="btn btn-danger btn-sm" onclick="reiniciarRascunhoDocenteAdmin('${item.docId}', '${escapeHtml(email)}', '${escapeHtml(nome)}')" style="font-weight: 700; font-size: 0.78rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;" title="Reiniciar avaliação deste docente">
-                                    <i class="fas fa-rotate-left"></i> Reiniciar
+                                </button>` : ''}
+                                <button type="button" class="btn btn-danger btn-sm" onclick="reiniciarRascunhoDocenteAdmin('${item.docId}', '${escapeHtml(email)}', '${escapeHtml(nome)}')" style="font-weight: 700; font-size: 0.78rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;" title="Excluir este rascunho">
+                                    <i class="fas fa-rotate-left"></i> ${qtdRespostas === 0 ? 'Remover' : 'Reiniciar'}
                                 </button>
                             </div>
                         </div>
