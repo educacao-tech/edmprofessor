@@ -2120,7 +2120,7 @@
                             <option value="radio">Escolha Única (Radio - apenas 1 resposta)</option>
                             <option value="checkbox">Múltipla Escolha (Checkbox - seleção múltipla)</option>
                             <option value="text">Dissertativa / Texto Livre (com contador de 250 carac.)</option>
-                            <option value="conditional_text">Condicional (depende da resposta da Q27)</option>
+                            <option value="conditional_text">Condicional (depende da resposta da pergunta anterior)</option>
                         </select>
                     </div>
                     <div>
@@ -3093,10 +3093,17 @@
                     const isRequired = q.required !== false;
                     const qType = q.type || 'radio';
 
+                    let condParentLabel = 'pergunta anterior';
+                    if (qType === 'conditional_text') {
+                        const globalIdx = currentQuestionsData.findIndex(item => item.key === q.key);
+                        const parentKey = q.conditionalParentKey || (globalIdx > 0 ? currentQuestionsData[globalIdx - 1].key : '');
+                        condParentLabel = parentKey ? parentKey.toUpperCase() : 'pergunta anterior';
+                    }
+
                     let typeLabel = 'Escolha Única (Radio)';
                     if (qType === 'checkbox') typeLabel = 'Múltipla Escolha (Checkbox)';
                     else if (qType === 'text') typeLabel = 'Dissertativa (Texto Livre)';
-                    else if (qType === 'conditional_text') typeLabel = 'Condicional (Q27)';
+                    else if (qType === 'conditional_text') typeLabel = `Condicional (${condParentLabel})`;
 
                     let optionsPreview = '';
                     if (q.options && q.options.length > 0) {
@@ -3114,7 +3121,7 @@
                     } else if (qType === 'conditional_text') {
                         optionsPreview = `
                             <div class="questoes-options-preview">
-                                <span class="q-option-pill" style="color: #b45309; background: rgba(245, 158, 11, 0.1);"><i class="fas fa-code-branch"></i> Exibido apenas se Q27 for "Não" ou "Em dúvida"</span>
+                                <span class="q-option-pill" style="color: #b45309; background: rgba(245, 158, 11, 0.1);"><i class="fas fa-code-branch"></i> Exibido apenas se ${escapeHtml(condParentLabel)} for "Não" ou "Em dúvida"</span>
                             </div>
                         `;
                     }
@@ -3204,6 +3211,13 @@
                     // Remove prefixos numéricos existentes (ex: "1. ", "q1 - ", "28)", "(3) ")
                     const cleanTitle = q.title.replace(/^(\(?q?\d+[\.\)\-:]?\s*)+/i, '').trim();
                     q.title = `${newNum}. ${cleanTitle}`;
+                }
+
+                // Atualiza automaticamente a referência da pergunta anterior para questões condicionais
+                if (q.type === 'conditional_text') {
+                    q.conditionalParentKey = index > 0 ? `q${index}` : '';
+                } else if (q.conditionalParentKey) {
+                    delete q.conditionalParentKey;
                 }
             });
         };

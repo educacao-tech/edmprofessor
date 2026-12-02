@@ -4640,6 +4640,15 @@
 
             if (!customItems || !Array.isArray(customItems) || customItems.length === 0) return;
 
+            // Mapeia dinamicamente qual questão antecede cada questão condicional (ex: Q22 -> Q23)
+            const condParentKeys = new Set();
+            customItems.forEach((item, idx) => {
+                if (item && item.type === 'conditional_text') {
+                    const pKey = item.conditionalParentKey || (idx > 0 && customItems[idx - 1]?.key ? customItems[idx - 1].key : null);
+                    if (pKey) condParentKeys.add(pKey);
+                }
+            });
+
             function buildQuestionItemContent(q, num, cleanText, reqBadge) {
                 const reqAttr = q.required !== false ? 'required' : '';
                 let contentHtml = `<p class="question-title"><span class="q-num">${num}.</span> ${cleanText}${reqBadge}</p>`;
@@ -4664,9 +4673,9 @@
                     // radio (padrão)
                     const opts = Array.isArray(q.options) && q.options.length > 0 ? q.options : ['Excelente', 'Bom', 'Regular', 'Precisa melhorar'];
                     const gridClass = opts.length <= 4 ? 'options-grid' : 'options-list';
-                    const isQ27 = q.key === 'q27';
+                    const isCondParent = condParentKeys.has(q.key);
                     contentHtml += `<div class="${gridClass}">` + opts.map(opt => `
-                        <label class="option-label"><input type="radio" name="${q.key}" value="${escapeHtml(opt)}" ${reqAttr} ${isQ27 ? 'onchange="handleQ27Change(this.value)"' : ''}> ${escapeHtml(opt)}</label>
+                        <label class="option-label"><input type="radio" name="${q.key}" value="${escapeHtml(opt)}" ${reqAttr} ${isCondParent ? 'onchange="handleQ27Change(this.value)"' : ''}> ${escapeHtml(opt)}</label>
                     `).join('') + `</div>`;
                 }
                 return contentHtml;
@@ -4694,14 +4703,18 @@
             // Atualiza ALL_QUESTION_KEYS dinamicamente para corresponder à matriz carregada
             if (typeof ALL_QUESTION_KEYS !== 'undefined' && Array.isArray(ALL_QUESTION_KEYS)) {
                 ALL_QUESTION_KEYS.length = 0;
-                customItems.forEach(q => {
+                customItems.forEach((q, idx) => {
                     if (q && q.key) {
-                        ALL_QUESTION_KEYS.push({
+                        const entry = {
                             key: q.key,
                             type: q.type || 'radio',
                             label: `Questão ${q.num || q.key.replace(/\D/g, '')}`,
                             required: q.required !== false
-                        });
+                        };
+                        if (q.type === 'conditional_text') {
+                            entry.conditionalParentKey = q.conditionalParentKey || (idx > 0 && customItems[idx - 1]?.key ? customItems[idx - 1].key : null);
+                        }
+                        ALL_QUESTION_KEYS.push(entry);
                     }
                 });
             }
@@ -4740,7 +4753,7 @@
                     qDiv.className = 'question-item dynamic-question-item';
                     qDiv.setAttribute('data-qkey', q.key);
 
-                    if (q.key === 'q28' || q.type === 'conditional_text') {
+                    if (q.type === 'conditional_text') {
                         qDiv.id = 'q28-container';
                         qDiv.className = 'question-item dynamic-question-item q28-conditional-box';
                         qDiv.style.display = 'none';
@@ -5442,15 +5455,34 @@
             { key: 'q28', type: 'conditional_text', label: 'Questão 28 (Motivo da Dúvida/Não)' }
         ];
 
+        function getConditionalQuestionInfo() {
+            const condIdx = ALL_QUESTION_KEYS.findIndex(q => q.type === 'conditional_text');
+            if (condIdx === -1) {
+                return { condKey: null, parentKey: null };
+            }
+            const condQ = ALL_QUESTION_KEYS[condIdx];
+            const parentKey = condQ.conditionalParentKey || (condIdx > 0 ? ALL_QUESTION_KEYS[condIdx - 1].key : 'q27');
+            return { condKey: condQ.key, parentKey };
+        }
+
+        function isConditionalQuestionNeeded() {
+            const { condKey, parentKey } = getConditionalQuestionInfo();
+            if (!condKey || !parentKey) return false;
+            const parentVal = document.querySelector(`input[name="${parentKey}"]:checked`)?.value || '';
+            return parentVal.includes('Não') || parentVal.includes('dúvida');
+        }
+
         function getTotalApplicableQuestions() {
-            const q27Val = document.querySelector('input[name="q27"]:checked')?.value || '';
-            const needsQ28 = (q27Val.includes('Não') || q27Val.includes('dúvida'));
-            return ALL_QUESTION_KEYS.filter(q => q.key !== 'q28' || needsQ28).length;
+            const { condKey } = getConditionalQuestionInfo();
+            const needsCond = isConditionalQuestionNeeded();
+            return ALL_QUESTION_KEYS.filter(q => q.key !== condKey || needsCond).length;
         }
 
         // Atualiza a Barra de Progresso Visual
         function updateProgressUI() {
             const totalQuestions = getTotalApplicableQuestions();
+            const { condKey } = getConditionalQuestionInfo();
+            const needsCond = isConditionalQuestionNeeded();
             let answeredCount = 0;
 
             ALL_QUESTION_KEYS.forEach(q => {
@@ -5461,10 +5493,8 @@
                     qItem.classList.toggle('q-answered', isAnswered);
                 }
 
-                if (q.key === 'q28') {
-                    const q27ValCur = document.querySelector('input[name="q27"]:checked')?.value || '';
-                    const needsQ28Cur = (q27ValCur.includes('Não') || q27ValCur.includes('dúvida'));
-                    if (needsQ28Cur && isAnswered) {
+                if (q.key === condKey) {
+                    if (needsCond && isAnswered) {
                         answeredCount++;
                     }
                     return;
@@ -5564,10 +5594,9 @@
             const q = ALL_QUESTION_KEYS.find(item => item.key === qKey);
             if (!q) return true;
 
-            if (q.key === 'q28') {
-                const q27Val = document.querySelector('input[name="q27"]:checked')?.value || '';
-                if (q27Val.includes('Não') || q27Val.includes('dúvida')) {
-                    const text = document.querySelector('[name="q28"]')?.value.trim();
+            if (q.type === 'conditional_text') {
+                if (isConditionalQuestionNeeded()) {
+                    const text = document.querySelector(`[name="${q.key}"]`)?.value.trim();
                     return !!text;
                 }
                 return true;
@@ -5642,17 +5671,16 @@
             for (let qKey of stepDef.questions) {
                 const q = ALL_QUESTION_KEYS.find(item => item.key === qKey);
                 if (!q) continue;
-                if (q.required === false && q.key !== 'q28') continue;
+                if (q.required === false && q.type !== 'conditional_text') continue;
 
-                if (q.key === 'q28') {
-                    const q27Val = document.querySelector('input[name="q27"]:checked')?.value || '';
-                    if (q27Val.includes('Não') || q27Val.includes('dúvida')) {
-                        const q28El = document.querySelector('[name="q28"]');
-                        if (!q28El || !q28El.value.trim()) {
+                if (q.type === 'conditional_text') {
+                    if (isConditionalQuestionNeeded()) {
+                        const condEl = document.querySelector(`[name="${q.key}"]`);
+                        if (!condEl || !condEl.value.trim()) {
                             return {
                                 valid: false,
                                 message: `Por favor, responda à ${q.label} antes de avançar.`,
-                                element: q28El?.closest('.question-item') || q28El
+                                element: condEl?.closest('.question-item') || condEl
                             };
                         }
                     }
@@ -5750,8 +5778,9 @@
             if (!container) return;
 
             const totalQuestions = getTotalApplicableQuestions();
-            const q27Val = document.querySelector('input[name="q27"]:checked')?.value || '';
-            const q28Applicable = (q27Val.includes('Não') || q27Val.includes('dúvida'));
+            const { condKey, parentKey } = getConditionalQuestionInfo();
+            const condApplicable = isConditionalQuestionNeeded();
+            const parentLabel = parentKey ? parentKey.toUpperCase() : 'pergunta anterior';
 
             let html = '';
             // Identificação
@@ -5790,12 +5819,12 @@
                             ${stepDef.questions.map(qKey => {
                                 const num = qKey.replace('q', '');
                                 const isCurrent = (i === currentStep);
-                                const isQ28 = (qKey === 'q28');
+                                const isCondQ = (qKey === condKey);
 
-                                if (isQ28 && !q28Applicable) {
+                                if (isCondQ && !condApplicable) {
                                     return `
-                                        <button type="button" class="q-map-pill answered" onclick="jumpToQuestion('${qKey}', ${i})" title="Questão 28 (Opcional - dispensada pela sua resposta na Q27)" style="opacity: 0.7; border-style: dashed;">
-                                            Q28 <span style="font-size: 0.65rem; opacity: 0.8;">(Disp.)</span>
+                                        <button type="button" class="q-map-pill answered" onclick="jumpToQuestion('${qKey}', ${i})" title="Questão ${num} (Opcional - dispensada pela sua resposta na ${parentLabel})" style="opacity: 0.7; border-style: dashed;">
+                                            Q${num} <span style="font-size: 0.65rem; opacity: 0.8;">(Disp.)</span>
                                         </button>
                                     `;
                                 }
@@ -5816,8 +5845,8 @@
 
             let answeredCount = 0;
             ALL_QUESTION_KEYS.forEach(q => {
-                if (q.key === 'q28') {
-                    if (totalQuestions === 28 && isQuestionAnswered('q28')) answeredCount++;
+                if (q.key === condKey) {
+                    if (condApplicable && isQuestionAnswered(condKey)) answeredCount++;
                     return;
                 }
                 if (isQuestionAnswered(q.key)) answeredCount++;
@@ -6802,20 +6831,22 @@
             }
         });
 
-        // Controle da Pergunta 28 condicional
+        // Controle dinâmico da questão condicional (vinculada à pergunta anterior)
         window.handleQ27Change = (val) => {
             const box = document.getElementById('q28-container');
             const textarea = document.getElementById('q28-textarea');
             if (!box) return;
-            if (val.includes('Não') || val.includes('dúvida')) {
+            if (val && (val.includes('Não') || val.includes('dúvida'))) {
                 box.style.display = 'block';
                 box.style.borderColor = '#f59e0b';
                 box.style.backgroundColor = 'rgba(245, 158, 11, 0.12)';
                 textarea?.focus();
             } else {
+                box.style.display = 'none';
                 box.style.backgroundColor = 'rgba(245, 158, 11, 0.04)';
             }
             updateProgressUI();
+            if (typeof updateStepperMiniCounts === 'function') updateStepperMiniCounts();
         };
 
         // Rascunho Automático (LocalStorage + Nuvem Firestore)
@@ -7002,7 +7033,8 @@
                 if (data['eval-periodo'] || currentDocente?.turno) selectMatchingOption(document.getElementById('eval-periodo'), data['eval-periodo'] || currentDocente?.turno);
                 // Data é SEMPRE a data atual oficial do sistema para presença (não recupera data antiga de rascunho)
                 setSystemDate();
-                if (data['q27']) handleQ27Change(data['q27']);
+                const { parentKey: condParentRestore } = typeof getConditionalQuestionInfo === 'function' ? getConditionalQuestionInfo() : { parentKey: 'q27' };
+                if (condParentRestore && data[condParentRestore]) handleQ27Change(data[condParentRestore]);
 
                 if (data._currentStep !== undefined && typeof data._currentStep === 'number') {
                     // Nunca regride para a etapa 0 se o docente já avançou para as perguntas
@@ -7645,9 +7677,11 @@
 
             const totalQuestions = typeof getTotalApplicableQuestions === 'function' ? getTotalApplicableQuestions() : 27;
             let answered = 0;
+            const { condKey: summaryCondKey } = typeof getConditionalQuestionInfo === 'function' ? getConditionalQuestionInfo() : { condKey: 'q28' };
+            const summaryNeedsCond = typeof isConditionalQuestionNeeded === 'function' ? isConditionalQuestionNeeded() : false;
             if (Array.isArray(ALL_QUESTION_KEYS) && typeof isQuestionAnswered === 'function') {
                 ALL_QUESTION_KEYS.forEach(q => {
-                    if (q.key === 'q28' && totalQuestions < 28) return;
+                    if (q.key === summaryCondKey && !summaryNeedsCond) return;
                     if (isQuestionAnswered(q.key)) answered++;
                 });
             }
@@ -7818,8 +7852,8 @@
 
         function updateStepperMiniCounts() {
             if (typeof STEP_DEFINITIONS === 'undefined' || typeof isQuestionAnswered !== 'function') return;
-            const q27Val = document.querySelector('input[name="q27"]:checked')?.value || '';
-            const needsQ28 = q27Val.includes('Não') || q27Val.includes('dúvida');
+            const { condKey } = typeof getConditionalQuestionInfo === 'function' ? getConditionalQuestionInfo() : { condKey: 'q28' };
+            const needsCond = typeof isConditionalQuestionNeeded === 'function' ? isConditionalQuestionNeeded() : false;
 
             STEP_DEFINITIONS.forEach((stepDef, idx) => {
                 if (idx === 0 || !stepDef || !Array.isArray(stepDef.questions)) return;
@@ -7832,7 +7866,7 @@
                     pill.className = 'stepper-mini-count';
                     btn.appendChild(pill);
                 }
-                const applicable = stepDef.questions.filter(qKey => qKey !== 'q28' || needsQ28);
+                const applicable = stepDef.questions.filter(qKey => qKey !== condKey || needsCond);
                 const answered = applicable.filter(qKey => isQuestionAnswered(qKey)).length;
                 const isDone = applicable.length > 0 && answered >= applicable.length;
                 pill.textContent = isDone ? `${answered}/${applicable.length} ✓` : `${answered}/${applicable.length}`;
