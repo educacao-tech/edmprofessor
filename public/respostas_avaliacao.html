@@ -2263,6 +2263,13 @@
             // Ordenar do mais recente para o mais antigo
             allAvaliacoes.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
+            // Garante que a matriz ativa de questões esteja sincronizada com o Firestore (para Espelho, CSV e Gráficos)
+            try {
+                if (typeof window.loadQuestionsMatrix === 'function') {
+                    await window.loadQuestionsMatrix();
+                }
+            } catch (e) {}
+
             // Renderiza cada seção de forma isolada para que um erro em gráficos nunca apague a tabela
             try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
             try { renderTable(allAvaliacoes); } catch (e) { console.error("Erro em renderTable:", e); }
@@ -2396,36 +2403,47 @@
             let html = '';
             let currentBloco = '';
 
-            for (let i = 1; i <= 28; i++) {
-                const key = `q${i}`;
-                const qInfo = QUESTIONS_MAP[key] || { bloco: "Bloco", title: `Questão ${i}` };
+            const activeQuestions = (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0)
+                ? currentQuestionsData
+                : DEFAULT_QUESTIONS_DATA;
 
-                if (qInfo.bloco !== currentBloco) {
-                    currentBloco = qInfo.bloco;
+            activeQuestions.forEach((q, idx) => {
+                const key = q.key || `q${idx + 1}`;
+                const num = q.num || (idx + 1);
+                const blocoLabel = q.blocoTitle || `Bloco ${q.bloco || 1}`;
+                const qTitle = q.title || `Questão ${num}`;
+
+                if (blocoLabel !== currentBloco) {
+                    currentBloco = blocoLabel;
                     html += `<div class="eval-section-title"><i class="fas fa-layer-group"></i> ${escapeHtml(currentBloco)}</div>`;
                 }
 
                 let val = respostas[key];
                 if (val === undefined || val === null || val === '') {
                     // Verifica campos de "Outros"
-                    if (respostas[`${key}_outros`]) val = `Outros: ${respostas[`${key}_outros`]}`;
-                    else val = '<span class="empty">Não respondida / Sem observações</span>';
+                    if (respostas[`${key}_outros`]) {
+                        val = `Outros: ${respostas[`${key}_outros`]}`;
+                    } else if (q.type === 'conditional_text') {
+                        val = '<span class="empty">Dispensada (não aplicável à resposta anterior)</span>';
+                    } else {
+                        val = '<span class="empty">Não respondida / Sem observações</span>';
+                    }
                 } else if (Array.isArray(val)) {
                     val = val.join(' • ');
                 }
 
-                const isEmpty = typeof val === 'string' && val.includes('empty');
+                const isEmpty = typeof val === 'string' && val.includes('class="empty"');
 
                 html += `
                     <div class="answer-item-card">
                         <div class="answer-q-header">
-                            <span class="answer-q-num">Q${i}</span>
-                            <div class="answer-q-title">${escapeHtml(qInfo.title)}</div>
+                            <span class="answer-q-num">${escapeHtml(key.toUpperCase())}</span>
+                            <div class="answer-q-title">${escapeHtml(qTitle)}</div>
                         </div>
                         <div class="answer-q-val ${isEmpty ? 'empty' : ''}">${isEmpty ? val : escapeHtml(String(val))}</div>
                     </div>
                 `;
-            }
+            });
 
             container.innerHTML = html;
             document.getElementById('modalDetails').style.display = 'block';
@@ -2515,14 +2533,17 @@
                 return;
             }
 
+            const activeQuestions = (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0)
+                ? currentQuestionsData
+                : DEFAULT_QUESTIONS_DATA;
+
             const headers = [
                 "Protocolo", "Data de Envio", "Professor", "Email", "Escola", "Turmas",
-                "Q1 (Planejamento)", "Q2 (Adequação)", "Q3 (Tempo)", "Q4 (Dificuldades)",
-                "Q5 (Metodologias)", "Q6 (Estratégias)", "Q7 (Tecnologias)", "Q8 (Sucesso)",
-                "Q9 (Aproveitamento)", "Q10 (Avanços)", "Q11 (Aspectos desenvolvidos)", "Q12 (Interesse)", "Q13 (Aprendizagens)",
-                "Q14 (Desafios)", "Q15 (Materiais)", "Q16 (Necessidades 2027)",
-                "Q17 (Envolvimento)", "Q18 (Segurança)", "Q19 (Diversificação)", "Q20 (Acompanhamento)", "Q21 (Autonomia)", "Q22 (Realizou bem/Diferente)", "Q23 (Investir 2027)",
-                "Q24 (Mudanças 2027)", "Q25 (Sugestão para a Rede)", "Q26 (Definição da Experiência)", "Q27 (Continuidade)", "Q28 (Motivo da Dúvida/Não)"
+                ...activeQuestions.map((q, idx) => {
+                    const code = (q.key || `q${idx + 1}`).toUpperCase();
+                    const cleanTitle = (q.title || `Questão ${idx + 1}`).replace(/^(\(?q?\d+[\.\)\-:]?\s*)+/i, '').trim();
+                    return `${code} - ${cleanTitle.slice(0, 60)}`;
+                })
             ];
 
             const rows = allAvaliacoes.map(item => {
@@ -2538,12 +2559,13 @@
                     item.turmas || ''
                 ];
 
-                for (let i = 1; i <= 28; i++) {
-                    let v = resp[`q${i}`];
+                activeQuestions.forEach((q, idx) => {
+                    const key = q.key || `q${idx + 1}`;
+                    let v = resp[key];
                     if (Array.isArray(v)) v = v.join('; ');
-                    if (!v && resp[`q${i}_outros`]) v = `Outros: ${resp[`q${i}_outros`]}`;
+                    if (!v && resp[`${key}_outros`]) v = `Outros: ${resp[`${key}_outros`]}`;
                     row.push(v || '');
-                }
+                });
 
                 return row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(';');
             });
