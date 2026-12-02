@@ -5258,13 +5258,27 @@
                 setAuthenticatedTeacher(profile);
             } catch (err) {
                 console.error("Erro no login Google:", err);
-                if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
-                    console.warn("Popup bloqueado, acionando redirect...");
-                    await signInWithRedirect(auth, provider);
-                    return;
+                const errCode = err?.code || '';
+                const errMsg = (err?.message || '').toLowerCase();
+
+                // Fallback automático para redirecionamento quando o pop-up/iframe for bloqueado pelo navegador ou rede
+                if (
+                    errCode === 'auth/popup-blocked' ||
+                    errCode === 'auth/cancelled-popup-request' ||
+                    errCode === 'auth/internal-error' ||
+                    errCode === 'auth/operation-not-supported-in-this-environment'
+                ) {
+                    try {
+                        console.warn(`Login Google (${errCode}), tentando redirecionamento...`);
+                        if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redirecionando para o Google...';
+                        await signInWithRedirect(auth, provider);
+                        return;
+                    } catch (redirectErr) {
+                        console.warn("Redirecionamento Google também bloqueado:", redirectErr);
+                    }
                 }
-                const isUnauthorized = err.code === 'auth/unauthorized-domain' || 
-                    (err.message && err.message.toLowerCase().includes('unauthorized-domain'));
+
+                const isUnauthorized = errCode === 'auth/unauthorized-domain' || errMsg.includes('unauthorized-domain');
                 if (isUnauthorized && window.location.hostname === '127.0.0.1') {
                     const targetUrl = window.location.href.replace('127.0.0.1', 'localhost');
                     if (confirm("O Google bloqueia autenticação por '127.0.0.1'. Deseja abrir por 'localhost' agora?")) {
@@ -5272,8 +5286,26 @@
                         return;
                     }
                 }
-                if (err.code !== 'auth/popup-closed-by-user') {
-                    alert("Aviso de Login Google: " + (err.message || err.code) + "\nVocê pode usar a identificação rápida abaixo se preferir.");
+
+                if (errCode !== 'auth/popup-closed-by-user') {
+                    const isGitHubPages = window.location.hostname.includes('github.io');
+                    if (isGitHubPages && (errCode === 'auth/internal-error' || isUnauthorized)) {
+                        if (confirm(
+                            "O navegador ou a rede bloqueou o pop-up de Login Google neste endereço (GitHub Pages).\n\n" +
+                            "Você pode:\n" +
+                            "• Clicar em OK para abrir a versão oficial com Login Google nativo (edmprofessor-1542b.web.app)\n" +
+                            "• Ou clicar em Cancelar e preencher a Identificação Rápida logo abaixo (leva 5 segundos)."
+                        )) {
+                            window.location.href = "https://edmprofessor-1542b.web.app/avaliacao.html" + window.location.search;
+                            return;
+                        }
+                    } else {
+                        alert("Não foi possível concluir o Login Google neste navegador (" + (errCode || 'erro') + ").\n\nPreencha seu Nome, E-mail e Escola na Identificação Rápida logo abaixo para continuar normalmente.");
+                    }
+                    const quickNome = document.getElementById('quickNome');
+                    if (quickNome) {
+                        setTimeout(() => quickNome.focus(), 100);
+                    }
                 }
             } finally {
                 if (btn) {
