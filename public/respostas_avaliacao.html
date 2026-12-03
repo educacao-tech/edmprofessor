@@ -1410,6 +1410,220 @@
             padding: 0 6px;
             white-space: nowrap;
         }
+
+        /* === RAIO-X COMPARATIVO & MAPA DE PRIORIDADES 2027 === */
+        .strategic-section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .strategic-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .strategic-section-header h3 {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .strategic-section-header p {
+            margin: 3px 0 0 0;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .heatmap-table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+
+        .heatmap-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+        }
+
+        .heatmap-table th {
+            background: var(--zebra-bg);
+            color: var(--text-secondary);
+            font-weight: 800;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 11px 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .heatmap-table th:first-child,
+        .heatmap-table td:first-child {
+            text-align: left;
+            padding-left: 14px;
+        }
+
+        .heatmap-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .heatmap-table tfoot td {
+            background: rgba(37, 99, 235, 0.07);
+            font-weight: 800;
+            border-top: 2px solid var(--primary-color);
+            border-bottom: none;
+        }
+
+        .heat-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 56px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.78rem;
+        }
+
+        .heat-pill.excellent { background: rgba(16, 185, 129, 0.16); color: #059669; }
+        .heat-pill.good { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
+        .heat-pill.warn { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+        .heat-pill.critical { background: rgba(239, 68, 68, 0.15); color: #dc2626; }
+        .heat-pill.neutral { background: rgba(148, 163, 184, 0.16); color: var(--text-secondary); }
+
+        .strategic-two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .retention-kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .retention-kpi-box {
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--zebra-bg);
+        }
+
+        .retention-kpi-box.positive {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .retention-kpi-box.risk {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .retention-bar-track {
+            display: flex;
+            width: 100%;
+            height: 16px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--zebra-bg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+
+        .retention-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .retention-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .bottleneck-item {
+            background: var(--zebra-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+            padding: 11px 14px;
+            margin-bottom: 10px;
+        }
+
+        .bottleneck-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .bottleneck-bar-bg {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+        }
+
+        .bottleneck-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+        }
+
+        .exit-reason-card {
+            background: var(--zebra-bg);
+            border-left: 3px solid #f59e0b;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+        }
+
+        .exit-reason-card.risk-no {
+            border-left-color: #ef4444;
+        }
     </style>
 </head>
 <body>
@@ -1718,6 +1932,9 @@
                 <button type="button" class="admin-tab-btn" onclick="switchAdminTab('graficos')" id="tabBtn-graficos">
                     <i class="fas fa-chart-pie"></i> Relatório Gráfico Executivo
                 </button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('planejamento')" id="tabBtn-planejamento">
+                    <i class="fas fa-bullseye"></i> Raio-X & Planejamento 2027
+                </button>
                 <button type="button" class="admin-tab-btn" onclick="switchAdminTab('qualitativo')" id="tabBtn-qualitativo">
                     <i class="fas fa-comments"></i> Destaques Dissertativos
                 </button>
@@ -1911,6 +2128,108 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- ABA: RAIO-X COMPARATIVO DA REDE & MAPA DE PRIORIDADES 2027 -->
+            <div id="pane-planejamento" class="admin-tab-pane">
+                <div class="charts-toolbar" style="margin-bottom: 18px;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-color);">
+                            <i class="fas fa-bullseye text-primary"></i> Inteligência Pedagógica • Raio-X da Rede & Planejamento 2027
+                        </h3>
+                        <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-secondary);">
+                            Comparativo entre escolas por bloco indicador, taxa de retenção docente e mapa de gargalos prioritários para 2027.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="exportStrategicPlanningPDF()" title="Gerar Relatório Estratégico de Raio-X e Planejamento 2027 pronto para impressão/PDF">
+                            <i class="fas fa-file-pdf"></i> Exportar Relatório 2027 (PDF)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. RELATÓRIO COMPARATIVO DA REDE (RAIO-X POR ESCOLA) -->
+                <div class="strategic-section-card">
+                    <div class="strategic-section-header">
+                        <div>
+                            <h3><i class="fas fa-ranking-star text-primary"></i> Relatório Comparativo da Rede (Raio-X por Escola)</h3>
+                            <p>Percentual de avaliações positivas em cada indicador-chave — permite identificar rapidamente onde priorizar suporte técnico, infraestrutura ou formação.</p>
+                        </div>
+                        <span id="schoolComparisonSummaryBadge" class="badge-status badge-approved" style="font-size: 0.74rem;">0 escolas analisadas</span>
+                    </div>
+
+                    <div style="position: relative; height: 320px; width: 100%;">
+                        <canvas id="chartSchoolComparison"></canvas>
+                    </div>
+
+                    <div class="heatmap-table-wrap">
+                        <table class="heatmap-table">
+                            <thead>
+                                <tr>
+                                    <th>Unidade Escolar</th>
+                                    <th>Respostas</th>
+                                    <th title="Excelente + Bom">Planejamento</th>
+                                    <th title="Muito satisfatórias + Satisfatórias">Metodologias</th>
+                                    <th title="Excelente + Bom">Aproveitamento</th>
+                                    <th title="Sempre + Na maioria das vezes">Segurança Docente</th>
+                                    <th title="Sim, com certeza + Provavelmente sim">Continuidade 2027</th>
+                                    <th>Índice Geral</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schoolComparisonTableBody">
+                                <tr><td colspan="8" style="padding: 24px; color: var(--text-secondary);">Carregando comparativo...</td></tr>
+                            </tbody>
+                            <tfoot id="schoolComparisonTableFoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. MAPA DE PRIORIDADES PARA O PLANEJAMENTO 2027 -->
+                <div class="strategic-two-col">
+                    <!-- Coluna A: Retenção Docente vs Risco de Saída -->
+                    <div class="strategic-section-card" style="margin-bottom: 0;">
+                        <div class="strategic-section-header">
+                            <div>
+                                <h3><i class="fas fa-user-shield text-primary"></i> Retenção Docente vs. Risco de Saída (2027)</h3>
+                                <p>Intenção de continuidade nas aulas de EDM e motivos relatados por quem marcou "Não" ou "Em dúvida".</p>
+                            </div>
+                        </div>
+
+                        <div class="retention-kpi-row" id="retentionKpiRow"></div>
+                        <div class="retention-bar-track" id="retentionBarTrack"></div>
+                        <div class="retention-legend" id="retentionLegend"></div>
+
+                        <h4 style="margin: 12px 0 8px 0; font-size: 0.85rem; font-weight: 800; color: var(--text-color); display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-triangle-exclamation" style="color: #f59e0b;"></i> Motivos Relatados (Não pretendo / Em dúvida)
+                        </h4>
+                        <div id="exitReasonsContainer" style="max-height: 280px; overflow-y: auto; padding-right: 4px;"></div>
+                    </div>
+
+                    <!-- Coluna B: Top 5 Gargalos Mais Citados -->
+                    <div class="strategic-section-card" style="margin-bottom: 0;">
+                        <div class="strategic-section-header">
+                            <div>
+                                <h3><i class="fas fa-fire-flame-curved" style="color: #ef4444;"></i> Top 5 Gargalos Mais Citados na Rede</h3>
+                                <p>Consolidação automática de Desafios, Dificuldades de Planejamento e Necessidades de Recursos/Formação.</p>
+                            </div>
+                        </div>
+                        <div id="topBottlenecksContainer"></div>
+                    </div>
+                </div>
+
+                <!-- 3. DEMANDAS DE FORMAÇÃO & RECURSOS PARA 2027 -->
+                <div class="strategic-section-card">
+                    <div class="strategic-section-header">
+                        <div>
+                            <h3><i class="fas fa-toolbox text-primary"></i> Demandas de Recursos, Materiais & Formação para 2027</h3>
+                            <p>Respostas diretas dos professores para embasar compras de equipamentos, suporte e cronograma de formações.</p>
+                        </div>
+                        <select id="planningDemandsSchoolFilter" class="school-filter-select" onchange="renderPlanningDemandsList()" style="min-width: 220px;">
+                            <option value="">Todas as Escolas</option>
+                        </select>
+                    </div>
+                    <div id="planningDemandsContainer" style="max-height: 360px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px;"></div>
                 </div>
             </div>
 
@@ -2278,6 +2597,7 @@
             try { renderTable(allAvaliacoes); } catch (e) { console.error("Erro em renderTable:", e); }
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
+            try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
 
             // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
             try {
@@ -3995,11 +4315,458 @@
 
             if (tabName === 'graficos') {
                 renderExecutiveCharts();
+            } else if (tabName === 'planejamento') {
+                renderStrategicPlanning2027();
             } else if (tabName === 'qualitativo') {
                 renderQualitativeAnswers();
             } else if (tabName === 'questoes') {
                 renderQuestionsManagementUI();
             }
+        };
+
+        // =========================================================================
+        // RELATÓRIO COMPARATIVO DA REDE (RAIO-X) & MAPA DE PRIORIDADES 2027
+        // =========================================================================
+        function resolveStrategicQuestionKeys() {
+            const list = (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0)
+                ? currentQuestionsData
+                : DEFAULT_QUESTIONS_DATA;
+
+            const findKey = (predicate, fallback) => {
+                const found = list.find(predicate);
+                return found ? found.key : fallback;
+            };
+
+            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+            return {
+                planejamento: findKey(q => q.type === 'radio' && norm(q.title).includes('planejamento'), 'q1'),
+                metodologias: findKey(q => q.type === 'radio' && (norm(q.title).includes('metodolog') || norm(q.title).includes('propostas')), 'q6'),
+                aproveitamento: findKey(q => q.type === 'radio' && norm(q.title).includes('aproveitamento'), 'q8'),
+                seguranca: findKey(q => q.type === 'radio' && (norm(q.title).includes('seguro') || norm(q.title).includes('preparado')), 'q15'),
+                continuidade: findKey(q => q.type === 'radio' && norm(q.title).includes('continuar'), 'q22'),
+                motivoSaida: findKey(q => q.type === 'conditional_text', 'q23'),
+                dificuldadesPlan: findKey(q => q.type === 'text' && norm(q.title).includes('dificuldades') && norm(q.title).includes('planejamento'), 'q4'),
+                desafios: findKey(q => norm(q.title).includes('principais desafios'), 'q12'),
+                necessidades: findKey(q => q.type === 'text' && (norm(q.title).includes('recursos, materiais') || norm(q.title).includes('formacoes')), 'q13'),
+                mudancas: findKey(q => q.type === 'text' && norm(q.title).includes('mudancas'), 'q19')
+            };
+        }
+
+        function computeStrategicAnalytics() {
+            const keys = resolveStrategicQuestionKeys();
+            const safeStr = (val) => Array.isArray(val) ? val.join(' ').trim() : String(val || '').trim();
+            const norm = (s) => safeStr(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+            const isPositivePlan = (v) => { const n = norm(v); return n.includes('excelente') || n.includes('bom'); };
+            const isPositiveMet = (v) => { const n = norm(v); return n.includes('muito satisf') || (n.includes('satisf') && !n.includes('pouco') && !n.includes('insatisf')); };
+            const isPositiveAprov = (v) => { const n = norm(v); return n.includes('excelente') || n.includes('bom'); };
+            const isPositiveSeg = (v) => { const n = norm(v); return n.includes('sempre') || n.includes('maioria'); };
+            const isPositiveCont = (v) => { const n = norm(v); return n.includes('com certeza') || n.includes('provavelmente') || n.includes('dependendo'); };
+
+            // Agrupa avaliações por escola
+            const schoolMap = {};
+            allAvaliacoes.forEach(a => {
+                const sc = (a.escola || 'NÃO INFORMADA').toUpperCase().trim();
+                if (!schoolMap[sc]) schoolMap[sc] = [];
+                schoolMap[sc].push(a);
+            });
+
+            const calcRate = (arr, qKey, checker) => {
+                let valid = 0, pos = 0;
+                arr.forEach(a => {
+                    const val = a.respostas?.[qKey];
+                    if (val !== undefined && val !== null && safeStr(val) !== '') {
+                        valid++;
+                        if (checker(val)) pos++;
+                    }
+                });
+                return valid > 0 ? Math.round((pos / valid) * 100) : null;
+            };
+
+            const schoolsStats = Object.keys(schoolMap).sort().map(school => {
+                const arr = schoolMap[school];
+                const plan = calcRate(arr, keys.planejamento, isPositivePlan);
+                const met = calcRate(arr, keys.metodologias, isPositiveMet);
+                const aprov = calcRate(arr, keys.aproveitamento, isPositiveAprov);
+                const seg = calcRate(arr, keys.seguranca, isPositiveSeg);
+                const cont = calcRate(arr, keys.continuidade, isPositiveCont);
+                const validRates = [plan, met, aprov, seg, cont].filter(v => v !== null);
+                const avg = validRates.length > 0 ? Math.round(validRates.reduce((s, x) => s + x, 0) / validRates.length) : null;
+                return { school, count: arr.length, plan, met, aprov, seg, cont, avg };
+            });
+
+            const networkAvg = {
+                count: allAvaliacoes.length,
+                plan: calcRate(allAvaliacoes, keys.planejamento, isPositivePlan),
+                met: calcRate(allAvaliacoes, keys.metodologias, isPositiveMet),
+                aprov: calcRate(allAvaliacoes, keys.aproveitamento, isPositiveAprov),
+                seg: calcRate(allAvaliacoes, keys.seguranca, isPositiveSeg),
+                cont: calcRate(allAvaliacoes, keys.continuidade, isPositiveCont)
+            };
+            const netValid = [networkAvg.plan, networkAvg.met, networkAvg.aprov, networkAvg.seg, networkAvg.cont].filter(v => v !== null);
+            networkAvg.avg = netValid.length > 0 ? Math.round(netValid.reduce((s, x) => s + x, 0) / netValid.length) : null;
+
+            // Retenção Docente vs Risco de Saída
+            const retention = { certeza: 0, provavelmente: 0, duvida: 0, nao: 0, total: 0, reasons: [] };
+            allAvaliacoes.forEach(a => {
+                const rawCont = safeStr(a.respostas?.[keys.continuidade]);
+                const n = norm(rawCont);
+                if (!n) return;
+                retention.total++;
+                let statusType = '';
+                if (n.includes('com certeza')) { retention.certeza++; statusType = 'certeza'; }
+                else if (n.includes('provavelmente') || n.includes('dependendo')) { retention.provavelmente++; statusType = 'provavelmente'; }
+                else if (n.includes('nao')) { retention.nao++; statusType = 'nao'; }
+                else if (n.includes('duvida')) { retention.duvida++; statusType = 'duvida'; }
+
+                if (statusType === 'nao' || statusType === 'duvida') {
+                    const reasonText = safeStr(a.respostas?.[keys.motivoSaida]) || 'Motivo não detalhado pelo docente.';
+                    retention.reasons.push({
+                        professor: a.professor || 'Docente',
+                        escola: (a.escola || '-').toUpperCase(),
+                        status: statusType === 'nao' ? 'Não pretendo' : 'Em dúvida',
+                        isNo: statusType === 'nao',
+                        reason: reasonText
+                    });
+                }
+            });
+
+            // Top 5 Gargalos / Desafios na Rede (análise semântica das respostas abertas + desafios)
+            const BOTTLENECK_THEMES = [
+                { id: 'equipamentos', label: 'Equipamentos & Infraestrutura (Tablets / PCs / Chromebooks)', icon: 'fa-laptop', terms: ['tablet', 'computador', 'chromebook', 'equipamento', 'aparelho', 'maquina', 'carregador', 'bateria', 'cabo', 'tv', 'projetor', 'datashow', 'lousa', 'infraestrutura', 'recurso tecnologico', 'falta de recurso', 'poucos'] },
+                { id: 'internet', label: 'Conexão de Internet / Wi-Fi / Sinal', icon: 'fa-wifi', terms: ['internet', 'wi-fi', 'wifi', 'conexao', 'sinal', 'rede', 'cai', 'lenta', 'oscila', 'offline'] },
+                { id: 'tempo', label: 'Tempo de Aula / Carga Horária Reduzida', icon: 'fa-hourglass-half', terms: ['tempo', 'carga horaria', 'curto', 'pouco tempo', 'uma aula', '50 min', 'horario', 'atraso', 'corrido'] },
+                { id: 'formacao', label: 'Formação Continuada / Orientação / Materiais Prontos', icon: 'fa-chalkboard-user', terms: ['formacao', 'curso', 'capacitacao', 'material', 'materiais', 'apostila', 'sequencia', 'orientacao', 'oficina', 'planejamento', 'roteiro', 'plataforma', 'ferramenta'] },
+                { id: 'espaco', label: 'Espaço Físico / Laboratório / Sala de Informática', icon: 'fa-building', terms: ['laboratorio', 'sala de informatica', 'espaco', 'sala adequada', 'ambiente', 'tomada', 'energia'] },
+                { id: 'alunos', label: 'Níveis Diferentes / Comportamento / Engajamento dos Alunos', icon: 'fa-users', terms: ['comportamento', 'disciplina', 'foco', 'atencao', 'nivel', 'niveis', 'alfabetizacao', 'leitura', 'dificuldade dos alunos', 'heterogenea', 'agitacao', 'dispersao', 'inclusao', 'laudo'] },
+                { id: 'manutencao', label: 'Manutenção / Suporte Técnico / Atualização de Apps', icon: 'fa-screwdriver-wrench', terms: ['manutencao', 'suporte', 'tecnico', 'travando', 'trava', 'lento', 'quebrado', 'atualizacao', 'aplicativo', 'app', 'senha', 'login', 'bloqueio'] }
+            ];
+
+            const themeCounts = BOTTLENECK_THEMES.map(t => ({ ...t, count: 0, schools: new Set() }));
+            const demandsList = [];
+
+            allAvaliacoes.forEach(a => {
+                const combinedChallengeText = norm([
+                    safeStr(a.respostas?.[keys.desafios]),
+                    safeStr(a.respostas?.[keys.dificuldadesPlan]),
+                    safeStr(a.respostas?.[keys.necessidades]),
+                    safeStr(a.respostas?.[keys.mudancas])
+                ].join(' '));
+
+                themeCounts.forEach(theme => {
+                    if (theme.terms.some(term => combinedChallengeText.includes(term))) {
+                        theme.count++;
+                        if (a.escola) theme.schools.add(a.escola.toUpperCase().trim());
+                    }
+                });
+
+                const necText = safeStr(a.respostas?.[keys.necessidades]);
+                const mudText = safeStr(a.respostas?.[keys.mudancas]);
+                if (necText || mudText) {
+                    demandsList.push({
+                        professor: a.professor || 'Docente',
+                        escola: (a.escola || 'NÃO INFORMADA').toUpperCase().trim(),
+                        turmas: a.turmas || '',
+                        necessidades: necText,
+                        mudancas: mudText
+                    });
+                }
+            });
+
+            const topBottlenecks = themeCounts
+                .filter(t => t.count > 0)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 5);
+
+            return { keys, schoolsStats, networkAvg, retention, topBottlenecks, demandsList };
+        }
+
+        function heatPillHtml(val) {
+            if (val === null || val === undefined) return `<span class="heat-pill neutral">-</span>`;
+            let cls = 'critical';
+            if (val >= 80) cls = 'excellent';
+            else if (val >= 60) cls = 'good';
+            else if (val >= 40) cls = 'warn';
+            return `<span class="heat-pill ${cls}">${val}%</span>`;
+        }
+
+        window.renderPlanningDemandsList = () => {
+            const container = document.getElementById('planningDemandsContainer');
+            const filterSel = document.getElementById('planningDemandsSchoolFilter');
+            if (!container) return;
+            const analytics = window._lastStrategicAnalytics || computeStrategicAnalytics();
+            const chosenSchool = (filterSel?.value || '').toUpperCase().trim();
+
+            const list = chosenSchool
+                ? analytics.demandsList.filter(d => d.escola === chosenSchool)
+                : analytics.demandsList;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 24px; color: var(--text-secondary);">Nenhuma demanda registrada para o filtro selecionado.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(d => `
+                <div style="background: var(--zebra-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; font-size: 0.82rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                        <strong style="color: var(--text-color);">${escapeHtml(d.professor)}</strong>
+                        <span class="badge-status badge-approved" style="font-size: 0.68rem; padding: 2px 7px;">${escapeHtml(d.escola)}</span>
+                    </div>
+                    ${d.necessidades ? `<div style="margin-bottom: 6px; color: var(--text-color); line-height: 1.45;"><strong style="color: var(--primary-color);">Recursos / Formação:</strong> ${escapeHtml(d.necessidades)}</div>` : ''}
+                    ${d.mudancas ? `<div style="color: var(--text-secondary); line-height: 1.45;"><strong>Mudanças 2027:</strong> ${escapeHtml(d.mudancas)}</div>` : ''}
+                </div>
+            `).join('');
+        };
+
+        window.renderStrategicPlanning2027 = () => {
+            const analytics = computeStrategicAnalytics();
+            window._lastStrategicAnalytics = analytics;
+            const { schoolsStats, networkAvg, retention, topBottlenecks } = analytics;
+
+            // 1. Badge & Tabela Comparativa das Escolas
+            const badge = document.getElementById('schoolComparisonSummaryBadge');
+            if (badge) {
+                badge.textContent = `${schoolsStats.length} ${schoolsStats.length === 1 ? 'escola' : 'escolas'} • ${allAvaliacoes.length} respostas`;
+            }
+
+            const tbody = document.getElementById('schoolComparisonTableBody');
+            const tfoot = document.getElementById('schoolComparisonTableFoot');
+            if (tbody) {
+                if (schoolsStats.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="padding: 24px; color: var(--text-secondary);">Nenhuma avaliação recebida ainda para gerar o comparativo.</td></tr>`;
+                    if (tfoot) tfoot.innerHTML = '';
+                } else {
+                    tbody.innerHTML = schoolsStats.map(s => `
+                        <tr>
+                            <td><strong>${escapeHtml(s.school)}</strong></td>
+                            <td><strong>${s.count}</strong></td>
+                            <td>${heatPillHtml(s.plan)}</td>
+                            <td>${heatPillHtml(s.met)}</td>
+                            <td>${heatPillHtml(s.aprov)}</td>
+                            <td>${heatPillHtml(s.seg)}</td>
+                            <td>${heatPillHtml(s.cont)}</td>
+                            <td>${heatPillHtml(s.avg)}</td>
+                        </tr>
+                    `).join('');
+                    if (tfoot) {
+                        tfoot.innerHTML = `
+                            <tr>
+                                <td><i class="fas fa-globe text-primary"></i> MÉDIA GERAL DA REDE</td>
+                                <td>${networkAvg.count}</td>
+                                <td>${heatPillHtml(networkAvg.plan)}</td>
+                                <td>${heatPillHtml(networkAvg.met)}</td>
+                                <td>${heatPillHtml(networkAvg.aprov)}</td>
+                                <td>${heatPillHtml(networkAvg.seg)}</td>
+                                <td>${heatPillHtml(networkAvg.cont)}</td>
+                                <td>${heatPillHtml(networkAvg.avg)}</td>
+                            </tr>
+                        `;
+                    }
+                }
+            }
+
+            // 2. Gráfico Comparativo Agrupado (Chart.js)
+            const ctxComp = document.getElementById('chartSchoolComparison')?.getContext('2d');
+            if (ctxComp && typeof Chart !== 'undefined') {
+                if (chartInstances.schoolComparison) {
+                    chartInstances.schoolComparison.destroy();
+                }
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const txtColor = isDark ? '#e2e8f0' : '#334155';
+                const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+
+                chartInstances.schoolComparison = new Chart(ctxComp, {
+                    type: 'bar',
+                    data: {
+                        labels: schoolsStats.map(s => s.school),
+                        datasets: [
+                            { label: 'Planejamento', data: schoolsStats.map(s => s.plan || 0), backgroundColor: '#2563eb', borderRadius: 4 },
+                            { label: 'Metodologias', data: schoolsStats.map(s => s.met || 0), backgroundColor: '#0ea5e9', borderRadius: 4 },
+                            { label: 'Aproveitamento', data: schoolsStats.map(s => s.aprov || 0), backgroundColor: '#10b981', borderRadius: 4 },
+                            { label: 'Segurança Docente', data: schoolsStats.map(s => s.seg || 0), backgroundColor: '#8b5cf6', borderRadius: 4 },
+                            { label: 'Continuidade 2027', data: schoolsStats.map(s => s.cont || 0), backgroundColor: '#f59e0b', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 12, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: txtColor, font: { size: 11, weight: '600' } }, grid: { display: false } },
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { color: txtColor, callback: (v) => v + '%' },
+                                grid: { color: gridCol }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. Retenção Docente vs Risco de Saída
+            const kpiRow = document.getElementById('retentionKpiRow');
+            const barTrack = document.getElementById('retentionBarTrack');
+            const legendEl = document.getElementById('retentionLegend');
+            const reasonsEl = document.getElementById('exitReasonsContainer');
+
+            const totRet = retention.total || 0;
+            const stayCount = retention.certeza + retention.provavelmente;
+            const riskCount = retention.nao + retention.duvida;
+            const stayPct = totRet > 0 ? Math.round((stayCount / totRet) * 100) : 0;
+            const riskPct = totRet > 0 ? Math.round((riskCount / totRet) * 100) : 0;
+
+            if (kpiRow) {
+                kpiRow.innerHTML = `
+                    <div class="retention-kpi-box positive">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #059669;">Retenção Prevista 2027</div>
+                        <div style="font-size: 1.65rem; font-weight: 800; color: #059669; margin: 2px 0;">${stayPct}%</div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary);">${stayCount} de ${totRet} docentes</div>
+                    </div>
+                    <div class="retention-kpi-box risk">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #dc2626;">Risco de Saída / Dúvida</div>
+                        <div style="font-size: 1.65rem; font-weight: 800; color: #dc2626; margin: 2px 0;">${riskPct}%</div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary);">${riskCount} de ${totRet} docentes</div>
+                    </div>
+                `;
+            }
+
+            if (barTrack && totRet > 0) {
+                const pCert = (retention.certeza / totRet) * 100;
+                const pProv = (retention.provavelmente / totRet) * 100;
+                const pDuv = (retention.duvida / totRet) * 100;
+                const pNao = (retention.nao / totRet) * 100;
+                barTrack.innerHTML = `
+                    <div style="width:${pCert}%; background:#10b981;" title="Sim, com certeza: ${retention.certeza}"></div>
+                    <div style="width:${pProv}%; background:#3b82f6;" title="Provavelmente sim: ${retention.provavelmente}"></div>
+                    <div style="width:${pDuv}%; background:#f59e0b;" title="Em dúvida: ${retention.duvida}"></div>
+                    <div style="width:${pNao}%; background:#ef4444;" title="Não pretendo: ${retention.nao}"></div>
+                `;
+            } else if (barTrack) {
+                barTrack.innerHTML = '';
+            }
+
+            if (legendEl) {
+                legendEl.innerHTML = `
+                    <span><i class="legend-dot" style="background:#10b981;"></i> Sim, com certeza (${retention.certeza})</span>
+                    <span><i class="legend-dot" style="background:#3b82f6;"></i> Provavelmente sim (${retention.provavelmente})</span>
+                    <span><i class="legend-dot" style="background:#f59e0b;"></i> Em dúvida (${retention.duvida})</span>
+                    <span><i class="legend-dot" style="background:#ef4444;"></i> Não pretendo (${retention.nao})</span>
+                `;
+            }
+
+            if (reasonsEl) {
+                if (retention.reasons.length === 0) {
+                    reasonsEl.innerHTML = `<div style="padding: 14px; border-radius: 10px; background: rgba(16, 185, 129, 0.08); color: #059669; font-size: 0.82rem; font-weight: 600;"><i class="fas fa-check-circle"></i> Nenhum docente marcou "Não pretendo" ou "Em dúvida" até o momento!</div>`;
+                } else {
+                    reasonsEl.innerHTML = retention.reasons.map(r => `
+                        <div class="exit-reason-card ${r.isNo ? 'risk-no' : ''}">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
+                                <strong>${escapeHtml(r.professor)} • <span style="color: var(--primary-color);">${escapeHtml(r.escola)}</span></strong>
+                                <span class="heat-pill ${r.isNo ? 'critical' : 'warn'}" style="min-width: auto; padding: 2px 8px; font-size: 0.7rem;">${escapeHtml(r.status)}</span>
+                            </div>
+                            <div style="color: var(--text-color); line-height: 1.45;">"${escapeHtml(r.reason)}"</div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // 4. Top 5 Gargalos
+            const bottlenecksEl = document.getElementById('topBottlenecksContainer');
+            if (bottlenecksEl) {
+                if (topBottlenecks.length === 0) {
+                    bottlenecksEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary); font-size: 0.84rem;">Ainda não há respostas dissertativas suficientes para classificar gargalos.</div>`;
+                } else {
+                    const totalDocs = allAvaliacoes.length || 1;
+                    bottlenecksEl.innerHTML = topBottlenecks.map((b, idx) => {
+                        const pct = Math.round((b.count / totalDocs) * 100);
+                        const schoolsTxt = Array.from(b.schools).sort().join(', ');
+                        return `
+                            <div class="bottleneck-item">
+                                <div class="bottleneck-top">
+                                    <span><span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:rgba(239,68,68,0.14); color:#dc2626; font-size:0.72rem; margin-right:6px;">${idx + 1}</span><i class="fas ${b.icon}" style="color: var(--primary-color); margin-right: 4px;"></i> ${escapeHtml(b.label)}</span>
+                                    <span style="white-space: nowrap; color: #dc2626;">${b.count} citações (${pct}%)</span>
+                                </div>
+                                <div class="bottleneck-bar-bg">
+                                    <div class="bottleneck-bar-fill" style="width: ${Math.min(100, pct)}%;"></div>
+                                </div>
+                                ${schoolsTxt ? `<div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 5px;"><i class="fas fa-school"></i> Escolas citantes: ${escapeHtml(schoolsTxt)}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // 5. Atualiza filtro de escolas nas demandas e renderiza lista
+            const filterSel = document.getElementById('planningDemandsSchoolFilter');
+            if (filterSel) {
+                const prev = filterSel.value;
+                const scNames = schoolsStats.map(s => s.school);
+                filterSel.innerHTML = `<option value="">Todas as Escolas (${analytics.demandsList.length})</option>` +
+                    scNames.map(sc => `<option value="${escapeHtml(sc)}">${escapeHtml(sc)}</option>`).join('');
+                if (prev && scNames.includes(prev)) filterSel.value = prev;
+            }
+            renderPlanningDemandsList();
+        };
+
+        window.exportStrategicPlanningPDF = () => {
+            const analytics = window._lastStrategicAnalytics || computeStrategicAnalytics();
+            const { schoolsStats, networkAvg, retention, topBottlenecks } = analytics;
+            const totRet = retention.total || 0;
+            const stayCount = retention.certeza + retention.provavelmente;
+            const riskCount = retention.nao + retention.duvida;
+            const stayPct = totRet > 0 ? Math.round((stayCount / totRet) * 100) : 0;
+            const riskPct = totRet > 0 ? Math.round((riskCount / totRet) * 100) : 0;
+            const totalDocs = allAvaliacoes.length || 1;
+            const nowStr = new Date().toLocaleString('pt-BR');
+
+            const fmtPct = (v) => (v === null || v === undefined) ? '-' : (v + '%');
+
+            const rowsHtml = schoolsStats.map(s =>
+                `<tr><td style="text-align:left;font-weight:700;">${escapeHtml(s.school)}</td><td>${s.count}</td><td>${fmtPct(s.plan)}</td><td>${fmtPct(s.met)}</td><td>${fmtPct(s.aprov)}</td><td>${fmtPct(s.seg)}</td><td>${fmtPct(s.cont)}</td><td style="font-weight:800;">${fmtPct(s.avg)}</td></tr>`
+            ).join('') +
+            `<tr style="background:#eff6ff;font-weight:800;"><td style="text-align:left;">MÉDIA GERAL DA REDE</td><td>${networkAvg.count}</td><td>${fmtPct(networkAvg.plan)}</td><td>${fmtPct(networkAvg.met)}</td><td>${fmtPct(networkAvg.aprov)}</td><td>${fmtPct(networkAvg.seg)}</td><td>${fmtPct(networkAvg.cont)}</td><td>${fmtPct(networkAvg.avg)}</td></tr>`;
+
+            const bottlenecksHtml = topBottlenecks.map((b, i) => {
+                const pct = Math.round((b.count / totalDocs) * 100);
+                return `<tr><td style="text-align:left;font-weight:700;">${i + 1}. ${escapeHtml(b.label)}</td><td>${b.count}</td><td>${pct}%</td><td style="text-align:left;font-size:11px;">${escapeHtml(Array.from(b.schools).sort().join(', '))}</td></tr>`;
+            }).join('') || '<tr><td colspan="4">Sem dados suficientes.</td></tr>';
+
+            const reasonsHtml = retention.reasons.map(r =>
+                `<div style="border-left:3px solid ${r.isNo ? '#dc2626' : '#f59e0b'};background:#f8fafc;padding:8px 10px;margin-bottom:6px;font-size:12px;"><strong>${escapeHtml(r.professor)} (${escapeHtml(r.escola)}) — ${escapeHtml(r.status)}:</strong> ${escapeHtml(r.reason)}</div>`
+            ).join('') || '<p style="font-size:12px;color:#059669;">Nenhum docente marcou "Não pretendo" ou "Em dúvida".</p>';
+
+            const win = window.open('', '_blank', 'width=1024,height=800');
+            if (!win) {
+                alert("Permita pop-ups para gerar o PDF do Relatório Estratégico 2027.");
+                return;
+            }
+            const css = 'body{font-family:Arial,sans-serif;color:#1e293b;margin:24px;line-height:1.45;}h1{font-size:18px;color:#1d4ed8;margin:0 0 4px;}h2{font-size:14px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:4px;margin:20px 0 10px;}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:center;}th{background:#f1f5f9;font-size:11px;text-transform:uppercase;}.kpis{display:flex;gap:12px;margin:10px 0 14px;}.kpi{flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center;}@media print{.no-print{display:none;}}';
+            const docHtml = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório Estratégico EDM 2027</title><style>' + css + '<' + '/style><' + '/head><body>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1d4ed8;padding-bottom:10px;margin-bottom:16px;">' +
+                '<div><h1>Secretaria Municipal de Educação de Batatais • EDM</h1><div style="font-size:12px;color:#475569;">Relatório Comparativo da Rede (Raio-X) & Mapa de Prioridades para o Planejamento 2027</div></div>' +
+                '<div style="text-align:right;font-size:11px;color:#64748b;">Gerado em: ' + nowStr + '<br>Total analisado: <strong>' + allAvaliacoes.length + ' avaliações</strong></div></div>' +
+                '<h2>1. Relatório Comparativo da Rede (Raio-X por Escola — % Positivo)</h2>' +
+                '<table><thead><tr><th style="text-align:left;">Escola</th><th>Resp.</th><th>Planejamento</th><th>Metodologias</th><th>Aproveitamento</th><th>Segurança</th><th>Continuidade 2027</th><th>Índice Geral</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+                '<h2>2. Retenção Docente vs. Risco de Saída (2027)</h2>' +
+                '<div class="kpis">' +
+                '<div class="kpi"><div style="font-size:11px;color:#059669;font-weight:700;">RETENÇÃO PREVISTA</div><div style="font-size:20px;font-weight:800;color:#059669;">' + stayPct + '%</div><div style="font-size:11px;">' + stayCount + ' de ' + totRet + ' docentes (Certeza: ' + retention.certeza + ' | Provável: ' + retention.provavelmente + ')</div></div>' +
+                '<div class="kpi"><div style="font-size:11px;color:#dc2626;font-weight:700;">RISCO DE SAÍDA / DÚVIDA</div><div style="font-size:20px;font-weight:800;color:#dc2626;">' + riskPct + '%</div><div style="font-size:11px;">' + riskCount + ' de ' + totRet + ' docentes (Em dúvida: ' + retention.duvida + ' | Não pretendo: ' + retention.nao + ')</div></div></div>' +
+                '<div style="margin-bottom:14px;">' + reasonsHtml + '</div>' +
+                '<h2>3. Top 5 Gargalos Mais Citados na Rede</h2>' +
+                '<table><thead><tr><th style="text-align:left;">Tema / Gargalo Prioritário</th><th>Citações</th><th>% da Rede</th><th style="text-align:left;">Escolas Citantes</th></tr></thead><tbody>' + bottlenecksHtml + '</tbody></table>' +
+                '<div class="no-print" style="margin-top:20px;text-align:center;"><button onclick="window.print()" style="padding:10px 22px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar em PDF</button></div>' +
+                '<' + '/body><' + '/html>';
+            win.document.write(docHtml);
+            win.document.close();
         };
 
         // Instâncias de Gráficos do Chart.js
