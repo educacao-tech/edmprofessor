@@ -1834,7 +1834,7 @@
             </form>
 
             <div class="auth-divider" style="margin: 18px 0 14px 0;">
-                <span>ou chave de acesso da coordenação</span>
+                <span>chave de acesso</span>
             </div>
 
             <!-- Acesso Rápido por Chave da Coordenação (Somente Leitura) -->
@@ -5346,7 +5346,7 @@
             if (userSection) userSection.style.display = 'flex';
             if (userEmailSpan) {
                 if (finalRole === 'viewer') {
-                    userEmailSpan.innerHTML = `<i class="fas fa-eye" style="color: #0ea5e9;"></i> Coordenação (Modo Consulta)`;
+                    userEmailSpan.innerHTML = `<i class="fas fa-eye" style="color: #0ea5e9;"></i> (Modo Consulta)`;
                 } else {
                     userEmailSpan.innerHTML = `<i class="fas fa-shield-halved" style="color: #10b981;"></i> ${escapeHtml(identityLabel)}`;
                 }
@@ -5380,7 +5380,7 @@
             if (pin.toLowerCase() === currentKey.toLowerCase()) {
                 showAdminAuthAlert('Acesso de Coordenação liberado (Modo Consulta — Espelhos e Relatórios)!', 'success');
                 setTimeout(() => {
-                    unlockAdminSession('Coordenação (Modo Consulta)', 'viewer');
+                    unlockAdminSession('(Modo Consulta)', 'viewer');
                 }, 150);
             } else {
                 showAdminAuthAlert('Chave de acesso incorreta. Solicite a chave atualizada à Administração de EDM.', 'danger');
