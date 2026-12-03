@@ -3537,13 +3537,13 @@
                         </label>
                         <select id="eval-escola" name="eval-escola" required>
                             <option value="">Selecione a Escola...</option>
-                            <option value="ALZIRA">ALZIRA</option>
-                            <option value="ANNA">ANNA</option>
-                            <option value="BRAGA">BRAGA</option>
+                            <option value="ALZIRA ACRA">ALZIRA ACRA</option>
+                            <option value="ANNA BONAGURA">ANNA BONAGURA</option>
+                            <option value="BRAGA MORATO">BRAGA MORATO</option>
                             <option value="CAIC">CAIC</option>
-                            <option value="CÉLIA">CÉLIA</option>
-                            <option value="ESTHER">ESTHER</option>
-                            <option value="PADRE">PADRE</option>
+                            <option value="CÉLIA BUENO">CÉLIA BUENO</option>
+                            <option value="ESTHER VIANNA">ESTHER VIANNA</option>
+                            <option value="PADRE BENITO">PADRE BENITO</option>
                             <option value="OUTRA">OUTRA</option>
                         </select>
                     </div>
@@ -4400,13 +4400,13 @@
                     </label>
                     <select id="quickEscola" required style="width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-size: 0.90rem; font-family: inherit;">
                         <option value="">Selecione a Escola...</option>
-                        <option value="ALZIRA">ALZIRA</option>
-                        <option value="ANNA">ANNA</option>
-                        <option value="BRAGA">BRAGA</option>
+                        <option value="ALZIRA ACRA">ALZIRA ACRA</option>
+                        <option value="ANNA BONAGURA">ANNA BONAGURA</option>
+                        <option value="BRAGA MORATO">BRAGA MORATO</option>
                         <option value="CAIC">CAIC</option>
-                        <option value="CÉLIA">CÉLIA</option>
-                        <option value="ESTHER">ESTHER</option>
-                        <option value="PADRE">PADRE</option>
+                        <option value="CÉLIA BUENO">CÉLIA BUENO</option>
+                        <option value="ESTHER VIANNA">ESTHER VIANNA</option>
+                        <option value="PADRE BENITO">PADRE BENITO</option>
                         <option value="OUTRA">OUTRA</option>
                     </select>
                 </div>
@@ -7449,7 +7449,18 @@
 
                 // Coleta de dados da avaliação
                 const formData = new FormData(document.getElementById('evaluationForm'));
-                const escolaVal = (document.getElementById('eval-escola')?.value || currentDocente.escola || '').toUpperCase().trim();
+                // Padroniza nomes abreviados de escolas para os nomes oficiais da rede (evita escolas órfãs)
+                const OFFICIAL_SCHOOL_ALIASES = {
+                    'ALZIRA': 'ALZIRA ACRA',
+                    'ANNA': 'ANNA BONAGURA',
+                    'BRAGA': 'BRAGA MORATO',
+                    'CELIA': 'CÉLIA BUENO',
+                    'CÉLIA': 'CÉLIA BUENO',
+                    'ESTHER': 'ESTHER VIANNA',
+                    'PADRE': 'PADRE BENITO'
+                };
+                const rawEscolaVal = (document.getElementById('eval-escola')?.value || currentDocente.escola || '').toUpperCase().trim();
+                const escolaVal = OFFICIAL_SCHOOL_ALIASES[rawEscolaVal] || rawEscolaVal;
                 const professorVal = (document.getElementById('eval-professor')?.value || currentDocente.nome || '').toUpperCase().trim();
                 const emailVal = (document.getElementById('eval-email')?.value || currentDocente.email || '').toLowerCase().trim();
                 const anoVal = (document.getElementById('eval-ano')?.value || currentDocente.ano || '').toUpperCase().trim();

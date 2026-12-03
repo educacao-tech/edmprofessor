@@ -2450,7 +2450,14 @@
                             <strong>${escapeHtml(prof)}</strong>
                             <div style="font-size: 0.76rem; color: var(--text-secondary);">${escapeHtml(item.email || '')}</div>
                         </td>
-                        <td><strong>${escapeHtml(escola)}</strong></td>
+                        <td>
+                            <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <strong>${escapeHtml(escola)}</strong>
+                                <button type="button" onclick="editAvaliacaoEscola('${item.id || index}')" title="Corrigir/padronizar escola desta avaliação" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 0.75rem; opacity: 0.7;" onmouseover="this.style.opacity='1'; this.style.color='var(--primary-color)';" onmouseout="this.style.opacity='0.7'; this.style.color='var(--text-secondary)';">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                            </div>
+                        </td>
                         <td>${escapeHtml(turmas)}</td>
                         <td>
                             <span class="presence-tag">
@@ -2471,6 +2478,59 @@
                 `;
             }).join('');
         }
+
+        // Corrigir/padronizar nome da escola de uma avaliação (atualiza avaliacoes_2026 e presencas)
+        window.editAvaliacaoEscola = async (docId) => {
+            const item = allAvaliacoes.find((a, idx) => (a.id === docId || String(idx) === String(docId)));
+            if (!item) return;
+
+            const OFFICIAL_SCHOOLS = [
+                'ALZIRA ACRA', 'ANNA BONAGURA', 'BRAGA MORATO', 'CAIC', 'CÉLIA BUENO', 'ESTHER VIANNA', 'PADRE BENITO'
+            ];
+            const ALIAS_SUGGESTIONS = {
+                'ALZIRA': 'ALZIRA ACRA',
+                'ANNA': 'ANNA BONAGURA',
+                'BRAGA': 'BRAGA MORATO',
+                'CELIA': 'CÉLIA BUENO',
+                'CÉLIA': 'CÉLIA BUENO',
+                'ESTHER': 'ESTHER VIANNA',
+                'PADRE': 'PADRE BENITO'
+            };
+
+            const atual = (item.escola || '').toUpperCase().trim();
+            const sugerida = ALIAS_SUGGESTIONS[atual] || atual;
+
+            const novaEscolaRaw = prompt(
+                `CORRIGIR ESCOLA DA AVALIAÇÃO:\n\n` +
+                `Professor(a): ${item.professor || '-'}\n` +
+                `Escola atual: ${atual || '-'}\n\n` +
+                `Escolas oficiais:\n• ${OFFICIAL_SCHOOLS.join('\n• ')}\n\n` +
+                `Informe o nome oficial correto da escola:`,
+                sugerida
+            );
+
+            if (novaEscolaRaw === null) return;
+            const novaEscola = novaEscolaRaw.toUpperCase().trim();
+            if (!novaEscola || novaEscola === atual) return;
+
+            try {
+                if (item.id) {
+                    await setDoc(doc(db, "avaliacoes_2026", item.id), { escola: novaEscola }, { merge: true });
+                    try {
+                        await setDoc(doc(db, "presencas", 'presenca_' + item.id), { escola: novaEscola }, { merge: true });
+                    } catch (e) {}
+                }
+                item.escola = novaEscola;
+                updateKPIs();
+                filterTable();
+                renderExecutiveCharts();
+                renderQualitativeAnswers();
+                alert(`Escola de ${item.professor || 'docente'} atualizada de "${atual}" para "${novaEscola}" com sucesso!`);
+            } catch (err) {
+                console.error("Erro ao atualizar escola:", err);
+                alert("Erro ao atualizar escola no Firestore: " + (err.message || err));
+            }
+        };
 
         window.filterTable = () => {
             const search = document.getElementById('searchInput').value.toLowerCase().trim();
