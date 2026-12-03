@@ -1840,7 +1840,7 @@
             <!-- Acesso Rápido por Chave da Coordenação (Somente Leitura) -->
             <div style="background: rgba(59, 130, 246, 0.05); border: 1px dashed rgba(59, 130, 246, 0.35); border-radius: 10px; padding: 12px 14px; text-align: left;">
                 <label for="adminPinInput" style="display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-key text-primary"></i> Chave de Acesso para Coordenadores (Somente Leitura)
+                    <i class="fas fa-key text-primary"></i> Chave de Acesso (Somente Leitura)
                 </label>
                 <div style="display: flex; gap: 8px;">
                     <input type="password" id="adminPinInput" autocomplete="off" placeholder="Digite a chave fornecida pela Secretaria" onkeydown="if(event.key === 'Enter') handleAdminPinLogin()" style="flex: 1; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); font-family: inherit; font-size: 0.86rem;">
@@ -5446,7 +5446,7 @@
             const msg = `📊 *Painel de Relatórios e Espelhos — Avaliação Anual EDM 2026*\n\n` +
                         `🔗 *Link de acesso:* ${url}\n` +
                         `🔑 *Chave da Coordenação (Modo Consulta):* \`${code}\`\n\n` +
-                        `_Digite a chave no campo "Chave de Acesso para Coordenadores" no final da tela de login._`;
+                        `_Digite a chave no campo "Chave de Acesso (Somente Leitura)" no final da tela de login._`;
             try {
                 await navigator.clipboard.writeText(msg);
                 alert('Convite com o link e a chave copiado! Basta colar no WhatsApp dos coordenadores.');
