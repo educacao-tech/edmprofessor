@@ -1658,8 +1658,8 @@
                     <button type="button" class="btn btn-secondary btn-sm" onclick="exportToCSV()" title="Baixar todas as respostas em formato Excel / CSV">
                         <i class="fas fa-file-excel"></i> Exportar CSV
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="openCoordinatorKeyModal()" style="border-color: #6366f1; color: #4f46e5; font-weight: 700;" title="Gerar ou alterar a chave de acesso somente leitura para compartilhar com coordenadores">
-                        <i class="fas fa-key"></i> Chave Coordenadores
+                    <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="openCoordinatorKeyModal()" style="border-color: #6366f1; color: #4f46e5; font-weight: 700;" title="Gerar ou alterar a chave de acesso somente leitura (Modo Consulta)">
+                        <i class="fas fa-key"></i> Chave de Consulta
                     </button>
                     <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="downloadFullSystemBackup()" title="Baixar backup completo do sistema em JSON (Professores, Avaliações e Configurações)">
                         <i class="fas fa-download"></i> Backup JSON
@@ -2693,7 +2693,7 @@
 
         window.toggleEvaluationOpenClosed = async () => {
             if (typeof window.isAdminRole === 'function' && !window.isAdminRole()) {
-                alert('Acesso somente leitura (Modo Coordenador). Apenas administradores podem abrir ou fechar a avaliação.');
+                alert('Acesso somente leitura (Modo Consulta). Apenas administradores podem abrir ou fechar a avaliação.');
                 return;
             }
             const btn = document.getElementById('btnToggleEvalStatus');
@@ -2858,7 +2858,7 @@
         // Corrigir/padronizar nome da escola de uma avaliação (atualiza avaliacoes_2026 e presencas)
         window.editAvaliacaoEscola = async (docId) => {
             if (typeof window.isAdminRole === 'function' && !window.isAdminRole()) {
-                alert('Acesso somente leitura (Modo Coordenador). Apenas administradores podem editar escolas.');
+                alert('Acesso somente leitura (Modo Consulta). Apenas administradores podem editar escolas.');
                 return;
             }
             const item = allAvaliacoes.find((a, idx) => (a.id === docId || String(idx) === String(docId)));
@@ -3017,7 +3017,7 @@
         // Excluir Avaliação (Firestore e Local)
         window.deleteAvaliacao = async (docId) => {
             if (typeof window.isAdminRole === 'function' && !window.isAdminRole()) {
-                alert('Acesso somente leitura (Modo Coordenador). Apenas administradores podem excluir avaliações.');
+                alert('Acesso somente leitura (Modo Consulta). Apenas administradores podem excluir avaliações.');
                 return;
             }
             const item = allAvaliacoes.find((a, idx) => (a.id === docId || String(idx) === String(docId)));
@@ -5391,7 +5391,7 @@
         // Gerenciador de Chave de Coordenadores (Exclusivo para Administrador)
         window.openCoordinatorKeyModal = async () => {
             if (!window.isAdminRole()) {
-                alert('Apenas administradores podem gerar ou alterar a chave de coordenadores.');
+                alert('Apenas administradores podem gerar ou alterar a chave de consulta.');
                 return;
             }
             const currentKey = await loadCoordinatorKeyConfig();
@@ -5432,9 +5432,9 @@
                     updatedBy: userEmail
                 });
                 activeCoordinatorKey = newKey;
-                alert(`Chave de Coordenadores salva com sucesso!\n\nNova chave: ${newKey}\n\nQuem entrar com esta chave verá apenas os Espelhos e Relatórios (sem permissão de excluir ou editar).`);
+                alert(`Chave de Consulta salva com sucesso!\n\nNova chave: ${newKey}\n\nQuem entrar com esta chave verá apenas os Espelhos e Relatórios (sem permissão de excluir ou editar).`);
             } catch (err) {
-                console.error("Erro ao salvar chave de coordenadores:", err);
+                console.error("Erro ao salvar chave de consulta:", err);
                 alert("Erro ao salvar chave no Firestore: " + (err.message || err));
             }
         };
@@ -5445,11 +5445,11 @@
             const url = 'https://edmprofessor-1542b.web.app/respostas_avaliacao.html';
             const msg = `📊 *Painel de Relatórios e Espelhos — Avaliação Anual EDM 2026*\n\n` +
                         `🔗 *Link de acesso:* ${url}\n` +
-                        `🔑 *Chave da Coordenação (Modo Consulta):* \`${code}\`\n\n` +
+                        `🔑 *Chave de Acesso (Modo Consulta):* \`${code}\`\n\n` +
                         `_Digite a chave no campo "Chave de Acesso (Somente Leitura)" no final da tela de login._`;
             try {
                 await navigator.clipboard.writeText(msg);
-                alert('Convite com o link e a chave copiado! Basta colar no WhatsApp dos coordenadores.');
+                alert('Convite com o link e a chave copiado! Basta colar no WhatsApp para compartilhar.');
             } catch (e) {
                 prompt('Copie o convite abaixo:', msg);
             }
@@ -6756,7 +6756,7 @@
                         <i class="fas fa-key"></i>
                     </div>
                     <div>
-                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800;">Chave de Acesso para Coordenadores</h2>
+                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800;">Chave de Acesso (Modo Consulta)</h2>
                         <span style="font-size: 0.78rem; color: var(--text-secondary);">Acesso somente leitura para Espelhos e Relatórios</span>
                     </div>
                 </div>
@@ -6766,7 +6766,7 @@
             </div>
             <div style="padding: 16px 0 6px 0;">
                 <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0 0 14px 0; line-height: 1.5;">
-                    Defina ou gere uma chave para compartilhar com os coordenadores pedagógicos. Quem entrar usando esta chave poderá <strong>visualizar e imprimir Espelhos, Gráficos, Adesão e Relatórios</strong>, mas <strong>NÃO terá acesso</strong> para excluir respostas, editar escolas, gerenciar questões ou fechar a avaliação.
+                    Defina ou gere uma chave para compartilhar o acesso em modo consulta. Quem entrar usando esta chave poderá <strong>visualizar e imprimir Espelhos, Gráficos, Adesão e Relatórios</strong>, mas <strong>NÃO terá acesso</strong> para excluir respostas, editar escolas, gerenciar questões ou fechar a avaliação.
                 </p>
                 <label for="coordinatorKeyInput" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px;">
                     Chave Atual Compartilhada
