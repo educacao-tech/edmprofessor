@@ -2649,6 +2649,7 @@
             #evalReviewBox,
             #chamadaBanner,
             #alreadySubmittedCard,
+            #evaluationClosedCard,
             .ident-presence-pill,
             .char-counter,
             .btn-submit-eval,
@@ -3398,6 +3399,28 @@
                     <span class="step-badge" id="step-badge-6">6</span>
                     <span class="step-label">Bloco 6</span>
                 </button>
+            </div>
+        </div>
+
+        <!-- Card de Avaliação Encerrada (Exibido quando a Coordenação fecha o recebimento de respostas) -->
+        <div id="evaluationClosedCard" class="eval-block" style="display: none; text-align: center; border: 2px solid #ef4444; background: var(--card-bg); padding: 40px 24px; border-radius: 16px; margin-top: 20px; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.12);">
+            <div style="width: 78px; height: 78px; border-radius: 50%; background: rgba(239, 68, 68, 0.12); color: #dc2626; display: inline-flex; align-items: center; justify-content: center; font-size: 2.3rem; margin-bottom: 16px;">
+                <i class="fas fa-lock"></i>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(239, 68, 68, 0.12); color: #dc2626; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;">
+                    <i class="fas fa-ban"></i> Recebimento Encerrado
+                </span>
+            </div>
+            <h2 style="font-size: 1.55rem; font-weight: 800; margin: 0 0 10px 0; color: var(--text-color);">Avaliação Anual EDM 2026 Encerrada</h2>
+            <p id="evaluationClosedMessage" style="font-size: 0.96rem; color: var(--text-secondary); max-width: 580px; margin: 0 auto 18px auto; line-height: 1.55;">
+                O período de envio da Avaliação Anual EDM 2026 foi encerrado pela Coordenação. Não estamos mais aceitando novas respostas.
+            </p>
+            <p id="evaluationClosedMeta" style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 auto 22px auto; opacity: 0.85;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <a href="index.html" class="btn btn-primary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;">
+                    <i class="fas fa-house"></i> Voltar ao Portal EDM
+                </a>
             </div>
         </div>
 
@@ -5040,6 +5063,7 @@
         }
 
         function hideAlreadySubmittedCard() {
+            if (window.isEvaluationClosed) return;
             const card = document.getElementById('alreadySubmittedCard');
             const form = document.getElementById('evaluationForm');
             const progressBox = document.getElementById('evalProgressBox');
@@ -5188,9 +5212,48 @@
             return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
         }
 
+        // Controle de Avaliação Encerrada pela Coordenação
+        window.isEvaluationClosed = false;
+
+        function showEvaluationClosedScreen(statusData) {
+            window.isEvaluationClosed = true;
+            const closedCard = document.getElementById('evaluationClosedCard');
+            const msgEl = document.getElementById('evaluationClosedMessage');
+            const metaEl = document.getElementById('evaluationClosedMeta');
+            if (msgEl && statusData?.mensagem) {
+                msgEl.textContent = statusData.mensagem;
+            }
+            if (metaEl && statusData?.updatedAt) {
+                const d = new Date(statusData.updatedAt);
+                metaEl.innerHTML = `<i class="far fa-clock"></i> Encerrada em ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+            }
+
+            ['evaluationForm', 'evalProgressBox', 'evalStepperContainer', 'chamadaBanner', 'docenteConnectedCard', 'floatingQuickNav', 'alreadySubmittedCard', 'authGateModal'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+            if (closedCard) closedCard.style.display = 'block';
+        }
+
+        async function checkEvaluationClosedStatus() {
+            if (typeof isPrintBlank !== 'undefined' && isPrintBlank) return false;
+            try {
+                const snap = await getDoc(doc(db, "configuracoes", "status_avaliacao"));
+                if (snap.exists() && snap.data()?.fechada === true) {
+                    showEvaluationClosedScreen(snap.data());
+                    return true;
+                }
+            } catch (e) {
+                console.warn("Aviso ao verificar status_avaliacao:", e);
+            }
+            return false;
+        }
+        checkEvaluationClosedStatus();
+
         // Abertura e Fechamento do Modal
         window.openAuthGateModal = () => {
             if (typeof isPrintBlank !== 'undefined' && isPrintBlank) return;
+            if (window.isEvaluationClosed) return;
             const modal = document.getElementById('authGateModal');
             if (modal) modal.style.display = 'block';
             renderRecentProfiles();
@@ -7317,6 +7380,13 @@
         // ==========================================================================
         window.submitEvaluationForm = async (e) => {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
+
+            // 0. Verifica em tempo real se a Coordenação fechou a avaliação para novas respostas
+            const isClosedNow = await checkEvaluationClosedStatus();
+            if (isClosedNow) {
+                alert("O período de envio da Avaliação Anual EDM 2026 foi encerrado pela Coordenação. Não é mais possível enviar novas respostas.");
+                return;
+            }
 
             // 1. Validação de Identificação Obrigatória com Auto-recuperação
             if (!currentDocente || !currentDocente.email) {

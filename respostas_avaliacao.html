@@ -1663,6 +1663,9 @@
                     </p>
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" id="btnToggleEvalStatus" class="btn btn-secondary btn-sm" onclick="toggleEvaluationOpenClosed()" style="border-color: #10b981; color: #059669; font-weight: 700;" title="Controla se a avaliação está aberta ou fechada para novas respostas">
+                        <i class="fas fa-lock-open"></i> Avaliação Aberta (Fechar)
+                    </button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="openRascunhosModal()" style="border-color: #f59e0b; color: #b45309;" title="Ver e reiniciar avaliações que foram iniciadas mas não concluídas">
                         <i class="fas fa-rotate-left"></i> Avaliações em Andamento (<span id="iniciadasCount">0</span>)
                     </button>
@@ -2282,6 +2285,110 @@
                 const iniciadasEl = document.getElementById('iniciadasCount');
                 if (iniciadasEl) iniciadasEl.textContent = snapDrafts.size;
             } catch (e) {}
+
+            // Sincroniza status Aberta/Fechada da avaliação
+            try {
+                if (typeof window.loadEvaluationStatusAdmin === 'function') {
+                    await window.loadEvaluationStatusAdmin();
+                }
+            } catch (e) {}
+        };
+
+        // =========================================================================
+        // CONTROLE DE ABERTURA / ENCERRAMENTO DA AVALIAÇÃO (NÃO ACEITAR MAIS RESPOSTAS)
+        // =========================================================================
+        let evaluationStatusState = {
+            fechada: false,
+            mensagem: 'O período de envio da Avaliação Anual EDM 2026 foi encerrado pela Coordenação. Não estamos mais aceitando novas respostas.',
+            updatedAt: null,
+            updatedBy: ''
+        };
+
+        function updateEvaluationStatusButtonUI() {
+            const btn = document.getElementById('btnToggleEvalStatus');
+            if (!btn) return;
+            if (evaluationStatusState.fechada) {
+                btn.style.background = '#dc2626';
+                btn.style.borderColor = '#b91c1c';
+                btn.style.color = '#ffffff';
+                btn.innerHTML = '<i class="fas fa-lock"></i> Avaliação Fechada (Reabrir)';
+                btn.title = 'A avaliação está ENCERRADA para novas respostas. Clique para reabrir.';
+            } else {
+                btn.style.background = '';
+                btn.style.borderColor = '#10b981';
+                btn.style.color = '#059669';
+                btn.innerHTML = '<i class="fas fa-lock-open"></i> Avaliação Aberta (Fechar)';
+                btn.title = 'A avaliação está ABERTA aceitando respostas. Clique para encerrar o recebimento.';
+            }
+        }
+
+        window.loadEvaluationStatusAdmin = async () => {
+            try {
+                const snap = await getDoc(doc(db, "configuracoes", "status_avaliacao"));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    evaluationStatusState = {
+                        fechada: !!d.fechada,
+                        mensagem: d.mensagem || evaluationStatusState.mensagem,
+                        updatedAt: d.updatedAt || null,
+                        updatedBy: d.updatedBy || ''
+                    };
+                } else {
+                    evaluationStatusState.fechada = false;
+                }
+            } catch (e) {
+                console.warn("Aviso ao ler status_avaliacao:", e);
+            }
+            updateEvaluationStatusButtonUI();
+        };
+
+        window.toggleEvaluationOpenClosed = async () => {
+            const btn = document.getElementById('btnToggleEvalStatus');
+            const vaiFechar = !evaluationStatusState.fechada;
+            let novaMensagem = evaluationStatusState.mensagem;
+
+            if (vaiFechar) {
+                const msgDigitada = prompt(
+                    "FECHAR AVALIAÇÃO:\n\n" +
+                    "Ao confirmar, o formulário de avaliação será bloqueado imediatamente e NÃO aceitará mais novas respostas dos professores.\n\n" +
+                    "Você pode personalizar a mensagem de encerramento abaixo (ou clicar em OK para manter o texto padrão):",
+                    evaluationStatusState.mensagem
+                );
+                if (msgDigitada === null) return; // Cancelado
+                novaMensagem = msgDigitada.trim() || evaluationStatusState.mensagem;
+            } else {
+                if (!confirm("REABRIR AVALIAÇÃO:\n\nDeseja reabrir o formulário de Avaliação Anual EDM 2026 para voltar a aceitar respostas dos professores?")) {
+                    return;
+                }
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+            }
+
+            try {
+                const userEmail = auth.currentUser?.email || sessionStorage.getItem('edm_admin_email') || 'coordenação';
+                const payload = {
+                    fechada: vaiFechar,
+                    mensagem: novaMensagem,
+                    updatedAt: new Date().toISOString(),
+                    updatedBy: userEmail
+                };
+                await setDoc(doc(db, "configuracoes", "status_avaliacao"), payload);
+                evaluationStatusState = payload;
+                updateEvaluationStatusButtonUI();
+                alert(vaiFechar
+                    ? "Avaliação ENCERRADA com sucesso!\n\nO formulário não aceita mais novas respostas."
+                    : "Avaliação REABERTA com sucesso!\n\nOs professores já podem enviar respostas novamente."
+                );
+            } catch (err) {
+                console.error("Erro ao alterar status da avaliação:", err);
+                alert("Erro ao atualizar status da avaliação no Firestore: " + (err.message || err));
+                updateEvaluationStatusButtonUI();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         };
 
                 // Atualiza opções do filtro de escolas nos gráficos executivos
