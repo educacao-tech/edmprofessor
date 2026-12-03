@@ -1935,6 +1935,9 @@
                 <button type="button" class="admin-tab-btn" onclick="switchAdminTab('planejamento')" id="tabBtn-planejamento">
                     <i class="fas fa-bullseye"></i> Raio-X & Planejamento 2027
                 </button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('adesao')" id="tabBtn-adesao">
+                    <i class="fas fa-user-check"></i> Adesão & Pendências
+                </button>
                 <button type="button" class="admin-tab-btn" onclick="switchAdminTab('qualitativo')" id="tabBtn-qualitativo">
                     <i class="fas fa-comments"></i> Destaques Dissertativos
                 </button>
@@ -2230,6 +2233,41 @@
                         </select>
                     </div>
                     <div id="planningDemandsContainer" style="max-height: 360px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- ABA: RELATÓRIO DE ADESÃO E PENDÊNCIAS POR ESCOLA (GESTÃO) -->
+            <div id="pane-adesao" class="admin-tab-pane">
+                <div class="charts-toolbar" style="margin-bottom: 18px;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-color);">
+                            <i class="fas fa-user-check text-primary"></i> Relatório de Adesão e Pendências por Escola (Gestão)
+                        </h3>
+                        <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-secondary);">
+                            Cruzamento automático entre professores cadastrados e avaliações recebidas — ideal para envio às diretoras antes do encerramento.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="copySchoolPendingWhatsApp('')" style="border-color: #10b981; color: #059669; font-weight: 700;" title="Copiar resumo geral de adesão e pendentes formatado para WhatsApp">
+                            <i class="fab fa-whatsapp"></i> Copiar Resumo Geral
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="exportAdherenceReportPDF('')" title="Gerar PDF oficial de Adesão e Pendências de todas as escolas">
+                            <i class="fas fa-file-pdf"></i> Exportar Relatório (PDF)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdherenceManagementTab(true)" title="Atualizar cruzamento com a coleção professores">
+                            <i class="fas fa-rotate"></i> Atualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPIs de Adesão -->
+                <div class="kpis-grid" id="adherenceSummaryKpis" style="margin-bottom: 20px;"></div>
+
+                <!-- Cards de Adesão e Lista Nominal de Pendentes por Escola -->
+                <div id="adherenceManagementCards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
+                    <div style="grid-column: 1/-1; text-align: center; padding: 36px; color: var(--text-secondary);">
+                        <i class="fas fa-spinner fa-spin"></i> Cruzando professores cadastrados com avaliações recebidas...
+                    </div>
                 </div>
             </div>
 
@@ -2598,6 +2636,7 @@
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
             try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
+            try { if (typeof renderAdherenceManagementTab === 'function') renderAdherenceManagementTab(false); } catch (e) { console.error("Erro em renderAdherenceManagementTab:", e); }
 
             // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
             try {
@@ -4317,6 +4356,8 @@
                 renderExecutiveCharts();
             } else if (tabName === 'planejamento') {
                 renderStrategicPlanning2027();
+            } else if (tabName === 'adesao') {
+                renderAdherenceManagementTab(false);
             } else if (tabName === 'qualitativo') {
                 renderQualitativeAnswers();
             } else if (tabName === 'questoes') {
@@ -5914,7 +5955,7 @@
                                 <strong style="display:block;">${escapeHtml(a.professor || 'Docente')}</strong>
                                 <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(a.email || '-')} • ${escapeHtml(a.protocolo || '')}</span>
                             </div>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="closeSchoolAdherenceModal(); openDetailsModal('${safeDocJS}')" title="Abrir Espelho" style="padding:4px 8px; font-size:0.74rem;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="closeSchoolAdherenceModal(); openDetails('${safeDocJS}')" title="Abrir Espelho" style="padding:4px 8px; font-size:0.74rem;">
                                 <i class="fas fa-eye"></i> Ver
                             </button>
                         </div>
@@ -5983,6 +6024,270 @@
         window.closeSchoolAdherenceModal = () => {
             const modal = document.getElementById('modalSchoolAdherence');
             if (modal) modal.style.display = 'none';
+        };
+
+        // =========================================================================
+        // RELATÓRIO DE ADESÃO E PENDÊNCIAS POR ESCOLA (GESTÃO)
+        // =========================================================================
+        async function computeSchoolAdherenceData(forceReloadProfs = false) {
+            if (forceReloadProfs) _cachedRegisteredProfessores = [];
+            const registered = await loadRegisteredProfessoresForAdherence();
+
+            const OFFICIAL_ALIASES = {
+                'ALZIRA': 'ALZIRA ACRA',
+                'ANNA': 'ANNA BONAGURA',
+                'BRAGA': 'BRAGA MORATO',
+                'CELIA': 'CÉLIA BUENO',
+                'CÉLIA': 'CÉLIA BUENO',
+                'ESTHER': 'ESTHER VIANNA',
+                'PADRE': 'PADRE BENITO'
+            };
+            const normSchool = (raw) => {
+                const up = (raw || 'NÃO INFORMADA').toUpperCase().trim();
+                return OFFICIAL_ALIASES[up] || up;
+            };
+
+            // Índices globais de quem já respondeu (por e-mail e por nome normalizado)
+            const respondedEmailsGlobal = new Set(allAvaliacoes.map(a => (a.email || '').toLowerCase().trim()).filter(Boolean));
+            const respondedNamesGlobal = new Set(allAvaliacoes.map(a => normTeacherKey(a.professor)).filter(Boolean));
+
+            const schoolsMap = {};
+            const ensureSchool = (sc) => {
+                if (!schoolsMap[sc]) {
+                    schoolsMap[sc] = { school: sc, registered: [], responded: [], pending: [] };
+                }
+                return schoolsMap[sc];
+            };
+
+            registered.forEach(p => {
+                const sc = normSchool(p.escola);
+                ensureSchool(sc).registered.push(p);
+            });
+
+            allAvaliacoes.forEach(a => {
+                const sc = normSchool(a.escola);
+                ensureSchool(sc).responded.push(a);
+            });
+
+            const schoolsList = Object.values(schoolsMap).map(entry => {
+                const pending = entry.registered.filter(p => {
+                    const em = (p.email || '').toLowerCase().trim();
+                    const nm = normTeacherKey(p.nome);
+                    return !((em && respondedEmailsGlobal.has(em)) || (nm && respondedNamesGlobal.has(nm)));
+                }).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+
+                const totalReg = entry.registered.length;
+                const totalDone = entry.responded.length;
+                const doneFromReg = Math.max(0, totalReg - pending.length);
+                const pct = totalReg > 0 ? Math.min(100, Math.round((doneFromReg / totalReg) * 100)) : (totalDone > 0 ? 100 : 0);
+
+                return {
+                    school: entry.school,
+                    totalReg,
+                    totalDone,
+                    doneFromReg,
+                    pending,
+                    pct
+                };
+            }).sort((a, b) => a.pct - b.pct || a.school.localeCompare(b.school, 'pt-BR'));
+
+            const totalRegisteredAll = schoolsList.reduce((s, x) => s + x.totalReg, 0);
+            const totalPendingAll = schoolsList.reduce((s, x) => s + x.pending.length, 0);
+            const totalDoneFromRegAll = Math.max(0, totalRegisteredAll - totalPendingAll);
+            const pctNetwork = totalRegisteredAll > 0 ? Math.min(100, Math.round((totalDoneFromRegAll / totalRegisteredAll) * 100)) : 0;
+            const schools100 = schoolsList.filter(s => s.totalReg > 0 && s.pending.length === 0).length;
+
+            return { schoolsList, totalRegisteredAll, totalPendingAll, totalDoneFromRegAll, pctNetwork, schools100 };
+        }
+
+        window.renderAdherenceManagementTab = async (forceReloadProfs = false) => {
+            const kpisEl = document.getElementById('adherenceSummaryKpis');
+            const cardsEl = document.getElementById('adherenceManagementCards');
+            if (!cardsEl) return;
+
+            if (forceReloadProfs) {
+                cardsEl.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 36px; color: var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Atualizando lista de professores e avaliações...</div>`;
+            }
+
+            try {
+                const data = await computeSchoolAdherenceData(forceReloadProfs);
+                window._lastAdherenceData = data;
+                const { schoolsList, totalRegisteredAll, totalPendingAll, totalDoneFromRegAll, pctNetwork, schools100 } = data;
+
+                if (kpisEl) {
+                    kpisEl.innerHTML = `
+                        <div class="kpi-card">
+                            <div class="kpi-icon blue"><i class="fas fa-users"></i></div>
+                            <div class="kpi-data">
+                                <h3>${totalRegisteredAll}</h3>
+                                <p>Docentes Cadastrados</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon green"><i class="fas fa-check-double"></i></div>
+                            <div class="kpi-data">
+                                <h3>${totalDoneFromRegAll} <span style="font-size:0.85rem; color:#059669;">(${pctNetwork}%)</span></h3>
+                                <p>Adesão Confirmada</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon amber"><i class="fas fa-user-clock"></i></div>
+                            <div class="kpi-data">
+                                <h3 style="color: ${totalPendingAll > 0 ? '#d97706' : '#059669'};">${totalPendingAll}</h3>
+                                <p>Docentes Pendentes</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon purple"><i class="fas fa-trophy"></i></div>
+                            <div class="kpi-data">
+                                <h3>${schools100} / ${schoolsList.filter(s => s.totalReg > 0).length}</h3>
+                                <p>Escolas com 100%</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (schoolsList.length === 0) {
+                    cardsEl.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 36px; color: var(--text-secondary);">Nenhuma escola ou docente cadastrado encontrado.</div>`;
+                    return;
+                }
+
+                cardsEl.innerHTML = schoolsList.map(s => {
+                    const safeEscJS = s.school.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const barColor = s.pct >= 100 ? '#10b981' : (s.pct >= 70 ? '#3b82f6' : (s.pct >= 40 ? '#f59e0b' : '#ef4444'));
+                    const pillCls = s.pct >= 80 ? 'excellent' : (s.pct >= 60 ? 'good' : (s.pct >= 40 ? 'warn' : 'critical'));
+
+                    const pendingPreviewHtml = s.pending.length === 0
+                        ? `<div style="padding: 10px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: #059669; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 6px;"><i class="fas fa-circle-check"></i> 100% dos docentes cadastrados já responderam!</div>`
+                        : `
+                            <div style="font-size: 0.75rem; font-weight: 800; color: #d97706; margin-bottom: 6px; text-transform: uppercase;">
+                                <i class="fas fa-clock"></i> Faltam responder (${s.pending.length}):
+                            </div>
+                            <div style="max-height: 175px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px;">
+                                ${s.pending.map((p, idx) => `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--zebra-bg); border: 1px solid var(--border-color); font-size: 0.78rem;">
+                                        <span style="font-weight: 600; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${idx + 1}. ${escapeHtml(p.nome || 'Docente')}</span>
+                                        <span style="font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap;">${escapeHtml(p.turma || p.ano || '')}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+
+                    return `
+                        <div class="strategic-section-card" style="margin-bottom: 0; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                    <strong style="font-size: 0.96rem; color: var(--text-color);"><i class="fas fa-school text-primary"></i> ${escapeHtml(s.school)}</strong>
+                                    <span class="heat-pill ${pillCls}" style="min-width: 52px;">${s.pct}%</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 6px;">
+                                    <span><strong>${s.doneFromReg}</strong> de <strong>${s.totalReg}</strong> cadastrados</span>
+                                    <span>${s.totalDone} ${s.totalDone === 1 ? 'envio' : 'envios'} no total</span>
+                                </div>
+                                <div class="adherence-bar-bg" style="margin-bottom: 12px; height: 9px;">
+                                    <div class="adherence-bar-fill" style="width: ${s.pct}%; background: ${barColor};"></div>
+                                </div>
+                                ${pendingPreviewHtml}
+                            </div>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openSchoolAdherenceModal('${safeEscJS}')" style="flex: 1; font-size: 0.75rem; justify-content: center;" title="Ver lista completa de concluídos, pendentes e links diretos">
+                                    <i class="fas fa-list-check"></i> Detalhes
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="copySchoolPendingWhatsApp('${safeEscJS}')" style="flex: 1; font-size: 0.75rem; border-color: #10b981; color: #059669; justify-content: center;" title="Copiar mensagem pronta para enviar à Diretora no WhatsApp">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="exportAdherenceReportPDF('${safeEscJS}')" style="font-size: 0.75rem;" title="Gerar PDF de Adesão desta escola para a Direção">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Erro ao renderizar aba de adesão:", err);
+                cardsEl.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 24px; color: #dc2626;">Erro ao carregar relatório de adesão: ${escapeHtml(err.message)}</div>`;
+            }
+        };
+
+        window.copySchoolPendingWhatsApp = async (schoolName = '') => {
+            const data = window._lastAdherenceData || await computeSchoolAdherenceData(false);
+            const target = (schoolName || '').toUpperCase().trim();
+            const nowStr = new Date().toLocaleDateString('pt-BR');
+            let msg = '';
+
+            if (target) {
+                const s = data.schoolsList.find(x => x.school === target);
+                if (!s) return;
+                msg = `📊 *Avaliação Anual EDM 2026 — Acompanhamento*\n` +
+                      `🏫 *Escola:* ${s.school}\n` +
+                      `📅 *Atualizado em:* ${nowStr}\n` +
+                      `✅ *Adesão:* ${s.doneFromReg}/${s.totalReg} docentes (${s.pct}%)\n\n`;
+                if (s.pending.length === 0) {
+                    msg += `🎉 *Parabéns!* 100% dos docentes cadastrados já concluíram a avaliação!`;
+                } else {
+                    msg += `⏳ *Faltam responder (${s.pending.length}):*\n` +
+                           s.pending.map((p, i) => `${i + 1}. ${p.nome || 'Docente'}`).join('\n') +
+                           `\n\n🔗 Link da Avaliação: https://edmprofessor-1542b.web.app/avaliacao.html`;
+                }
+            } else {
+                msg = `📊 *Avaliação Anual EDM 2026 — Adesão da Rede*\n` +
+                      `📅 *Atualizado em:* ${nowStr}\n` +
+                      `✅ *Geral:* ${data.totalDoneFromRegAll}/${data.totalRegisteredAll} docentes (${data.pctNetwork}%) | ⏳ Pendentes: ${data.totalPendingAll}\n\n`;
+                data.schoolsList.forEach(s => {
+                    const icon = s.pending.length === 0 ? '✅' : '⏳';
+                    msg += `${icon} *${s.school}:* ${s.doneFromReg}/${s.totalReg} (${s.pct}%)` + (s.pending.length > 0 ? ` — faltam ${s.pending.length}` : ' — 100%') + `\n`;
+                });
+            }
+
+            try {
+                await navigator.clipboard.writeText(msg);
+                alert(target
+                    ? `Mensagem de adesão da escola ${target} copiada! Basta colar no WhatsApp da direção.`
+                    : `Resumo geral de adesão da rede copiado! Basta colar no WhatsApp.`
+                );
+            } catch (e) {
+                prompt('Copie a mensagem abaixo para o WhatsApp:', msg);
+            }
+        };
+
+        window.exportAdherenceReportPDF = async (schoolName = '') => {
+            const data = window._lastAdherenceData || await computeSchoolAdherenceData(false);
+            const target = (schoolName || '').toUpperCase().trim();
+            const list = target ? data.schoolsList.filter(s => s.school === target) : data.schoolsList;
+            const nowStr = new Date().toLocaleString('pt-BR');
+
+            const summaryRows = list.map(s =>
+                `<tr><td style="text-align:left;font-weight:700;">${escapeHtml(s.school)}</td><td>${s.totalReg}</td><td>${s.doneFromReg}</td><td style="color:${s.pending.length > 0 ? '#d97706' : '#059669'};font-weight:700;">${s.pending.length}</td><td style="font-weight:800;">${s.pct}%</td></tr>`
+            ).join('');
+
+            const pendingSections = list.map(s => {
+                const pendItems = s.pending.length === 0
+                    ? `<p style="color:#059669;font-weight:700;font-size:12px;margin:6px 0;">✓ 100% dos docentes cadastrados já concluíram a avaliação.</p>`
+                    : `<table style="margin-top:6px;"><thead><tr><th style="width:40px;">#</th><th style="text-align:left;">Professor(a) Pendente</th><th style="text-align:left;">E-mail Cadastrado</th><th>Ano / Turma</th></tr></thead><tbody>` +
+                      s.pending.map((p, i) => `<tr><td>${i + 1}</td><td style="text-align:left;font-weight:600;">${escapeHtml(p.nome || '-')}</td><td style="text-align:left;">${escapeHtml(p.email || '-')}</td><td>${escapeHtml([p.ano, p.turma].filter(Boolean).join(' ') || '-')}</td></tr>`).join('') +
+                      `</tbody></table>`;
+                return `<div style="page-break-inside:avoid;margin-bottom:16px;"><h3 style="font-size:13px;margin:10px 0 4px;color:#1d4ed8;">${escapeHtml(s.school)} — Adesão: ${s.doneFromReg}/${s.totalReg} (${s.pct}%) | Pendentes: ${s.pending.length}</h3>${pendItems}</div>`;
+            }).join('');
+
+            const win = window.open('', '_blank', 'width=980,height=780');
+            if (!win) {
+                alert("Permita pop-ups para gerar o PDF do Relatório de Adesão.");
+                return;
+            }
+            const css = 'body{font-family:Arial,sans-serif;color:#1e293b;margin:24px;line-height:1.45;}h1{font-size:18px;color:#1d4ed8;margin:0 0 4px;}h2{font-size:14px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:4px;margin:18px 0 10px;}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:center;}th{background:#f1f5f9;font-size:11px;text-transform:uppercase;}@media print{.no-print{display:none;}}';
+            const titleTxt = target ? `Relatório de Adesão e Pendências — ${target}` : `Relatório Geral de Adesão e Pendências da Rede`;
+            const htmlDoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>' + escapeHtml(titleTxt) + '</title><style>' + css + '<' + '/style><' + '/head><body>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1d4ed8;padding-bottom:10px;margin-bottom:16px;">' +
+                '<div><h1>Secretaria Municipal de Educação de Batatais • EDM</h1><div style="font-size:12px;color:#475569;">' + escapeHtml(titleTxt) + '</div></div>' +
+                '<div style="text-align:right;font-size:11px;color:#64748b;">Gerado em: ' + nowStr + '<br>Adesão Geral: <strong>' + data.totalDoneFromRegAll + '/' + data.totalRegisteredAll + ' (' + data.pctNetwork + '%)</strong></div></div>' +
+                '<h2>1. Quadro Resumo de Adesão por Unidade Escolar</h2>' +
+                '<table><thead><tr><th style="text-align:left;">Unidade Escolar</th><th>Cadastrados</th><th>Responderam</th><th>Pendentes</th><th>% Adesão</th></tr></thead><tbody>' + summaryRows + '</tbody></table>' +
+                '<h2>2. Lista Nominal de Docentes Pendentes</h2>' +
+                pendingSections +
+                '<div class="no-print" style="margin-top:20px;text-align:center;"><button onclick="window.print()" style="padding:10px 22px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar em PDF</button></div>' +
+                '<' + '/body><' + '/html>';
+            win.document.write(htmlDoc);
+            win.document.close();
         };
 
         window.copyPendingSchoolEmails = async () => {
