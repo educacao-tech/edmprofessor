@@ -2053,13 +2053,13 @@
                         <label for="filterQualitativeSchool" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Filtrar por Escola:</label>
                         <select id="filterQualitativeSchool" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
                             <option value="">Todas as Escolas</option>
-                            <option value="ALZIRA">ALZIRA</option>
-                            <option value="ANNA">ANNA</option>
-                            <option value="BRAGA">BRAGA</option>
+                            <option value="ALZIRA ACRA">ALZIRA ACRA</option>
+                            <option value="ANNA BONAGURA">ANNA BONAGURA</option>
+                            <option value="BRAGA MORATO">BRAGA MORATO</option>
                             <option value="CAIC">CAIC</option>
-                            <option value="CÉLIA">CÉLIA</option>
-                            <option value="ESTHER">ESTHER</option>
-                            <option value="PADRE">PADRE</option>
+                            <option value="CÉLIA BUENO">CÉLIA BUENO</option>
+                            <option value="ESTHER VIANNA">ESTHER VIANNA</option>
+                            <option value="PADRE BENITO">PADRE BENITO</option>
                             <option value="OUTRA">OUTRA</option>
                         </select>
                     </div>
@@ -2088,13 +2088,13 @@
                     </div>
                     <select id="schoolFilter" class="school-filter-select" onchange="filterTable()">
                         <option value="">Todas as Escolas</option>
-                        <option value="ALZIRA">ALZIRA</option>
-                        <option value="ANNA">ANNA</option>
-                        <option value="BRAGA">BRAGA</option>
+                        <option value="ALZIRA ACRA">ALZIRA ACRA</option>
+                        <option value="ANNA BONAGURA">ANNA BONAGURA</option>
+                        <option value="BRAGA MORATO">BRAGA MORATO</option>
                         <option value="CAIC">CAIC</option>
-                        <option value="CÉLIA">CÉLIA</option>
-                        <option value="ESTHER">ESTHER</option>
-                        <option value="PADRE">PADRE</option>
+                        <option value="CÉLIA BUENO">CÉLIA BUENO</option>
+                        <option value="ESTHER VIANNA">ESTHER VIANNA</option>
+                        <option value="PADRE BENITO">PADRE BENITO</option>
                         <option value="OUTRA">OUTRA</option>
                     </select>
                 </div>
@@ -2744,22 +2744,45 @@
             }
         };
 
-                // Atualiza opções do filtro de escolas nos gráficos executivos
-        function updateChartSchoolFilterOptions() {
-            const selectEl = document.getElementById('chartSchoolFilter');
-            if (!selectEl) return;
-            const currentVal = selectEl.value;
-            const schools = Array.from(new Set(allAvaliacoes.map(a => (a.escola || '').trim().toUpperCase()).filter(Boolean))).sort();
+        // Sincroniza dinamicamente os selects de filtro de escola com o cadastro oficial (configuracoes/geral) + escolas presentes nas respostas
+        let cachedOfficialSchools = ['ALZIRA ACRA', 'ANNA BONAGURA', 'BRAGA MORATO', 'CAIC', 'CÉLIA BUENO', 'ESTHER VIANNA', 'PADRE BENITO'];
 
-            let html = `<option value="">Todas as Escolas da Rede (${allAvaliacoes.length} respostas)</option>`;
-            schools.forEach(sc => {
-                const count = allAvaliacoes.filter(a => (a.escola || '').trim().toUpperCase() === sc).length;
-                html += `<option value="${escapeHtml(sc)}">${escapeHtml(sc)} (${count} respostas)</option>`;
-            });
-            selectEl.innerHTML = html;
-            if (currentVal && schools.includes(currentVal)) {
-                selectEl.value = currentVal;
+        async function loadOfficialSchoolsForFilters() {
+            try {
+                const snap = await getDoc(doc(db, "configuracoes", "geral"));
+                if (snap.exists() && Array.isArray(snap.data()?.escolas) && snap.data().escolas.length > 0) {
+                    cachedOfficialSchools = snap.data().escolas.map(e => String(e).trim().toUpperCase()).filter(Boolean);
+                }
+            } catch (e) {}
+            updateChartSchoolFilterOptions();
+        }
+        loadOfficialSchoolsForFilters();
+
+        // Atualiza opções dos filtros de escolas (Tabela, Gráficos e Dissertativas)
+        function updateChartSchoolFilterOptions() {
+            const responseSchools = allAvaliacoes.map(a => (a.escola || '').trim().toUpperCase()).filter(Boolean);
+            const allSchools = Array.from(new Set([...cachedOfficialSchools, ...responseSchools])).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+            const selectChart = document.getElementById('chartSchoolFilter');
+            if (selectChart) {
+                const currentVal = selectChart.value;
+                let html = `<option value="">Todas as Escolas da Rede (${allAvaliacoes.length} respostas)</option>`;
+                allSchools.forEach(sc => {
+                    const count = allAvaliacoes.filter(a => (a.escola || '').trim().toUpperCase() === sc).length;
+                    html += `<option value="${escapeHtml(sc)}">${escapeHtml(sc)} (${count} ${count === 1 ? 'resposta' : 'respostas'})</option>`;
+                });
+                selectChart.innerHTML = html;
+                if (currentVal && allSchools.includes(currentVal)) selectChart.value = currentVal;
             }
+
+            ['schoolFilter', 'filterQualitativeSchool'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                const currentVal = sel.value;
+                sel.innerHTML = `<option value="">Todas as Escolas</option>` +
+                    allSchools.map(sc => `<option value="${escapeHtml(sc)}">${escapeHtml(sc)}</option>`).join('');
+                if (currentVal && allSchools.includes(currentVal)) sel.value = currentVal;
+            });
         }
 
         function updateKPIs() {
