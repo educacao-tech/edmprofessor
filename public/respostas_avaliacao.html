@@ -1717,7 +1717,7 @@
                     if (typeof window._realHandleAdminGoogleLogin === 'function') {
                         window._realHandleAdminGoogleLogin();
                     } else {
-                        alert('Aguardando inicialização segura do serviço Google. Você também pode acessar instantaneamente digitando o código "edm2026" no campo da Coordenação abaixo.');
+                        alert('Aguardando inicialização segura do serviço Google. Tente novamente em 1 segundo ou entre com E-mail e Senha.');
                         if (btn) btn.innerHTML = '<span>Entrar com a <strong>Conta Google de Admin</strong></span>';
                     }
                 }, 800);
@@ -1740,7 +1740,7 @@
                 if (typeof window._realHandleAdminEmailPasswordLogin === 'function') {
                     return window._realHandleAdminEmailPasswordLogin(e);
                 }
-                alert('Aguardando inicialização do sistema. Você também pode digitar "edm2026" no campo da Coordenação abaixo para entrar instantaneamente.');
+                alert('Aguardando inicialização do sistema. Aguarde 1 segundo e clique novamente em Entrar com Senha.');
                 return false;
             };
 
@@ -5436,7 +5436,7 @@
         window._realHandleAdminGoogleLogin = async () => {
             // 1. Verificação de protocolo local file://
             if (window.location.protocol === 'file:') {
-                showAdminAuthAlert('<strong>Atenção:</strong> O Google não permite login em arquivos abertos localmente (<code>file://</code>). Abra através do link oficial no GitHub Pages ou utilize o <strong>Código de Acesso da Coordenação</strong> abaixo (ex: <code>edm2026</code>).', 'warning');
+                showAdminAuthAlert('<strong>Atenção:</strong> O Google não permite login em arquivos abertos localmente (<code>file://</code>). Abra através do link oficial <a href="https://edmprofessor-1542b.web.app/respostas_avaliacao.html" style="font-weight:700; text-decoration:underline;">edmprofessor-1542b.web.app</a>.', 'warning');
                 const w = document.getElementById('fileProtocolWarning');
                 if (w) w.style.display = 'block';
                 return;
@@ -5487,7 +5487,12 @@
                         window.location.hostname = 'localhost';
                         return;
                     }
-                    showAdminAuthAlert(`<strong>Domínio não autorizado no Firebase (${host}).</strong><br>Você pode acessar agora mesmo utilizando o <strong>Código de Acesso da Coordenação (PIN)</strong> abaixo (<code>edm2026</code>).`, 'warning');
+                    showAdminAuthAlert(
+                        `<strong>Domínio não autorizado no Firebase (${escapeHtml(host)}).</strong><br>` +
+                        `Para entrar como Administrador com Conta Google, acesse pelo domínio oficial do Firebase ou use <strong>E-mail e Senha</strong> abaixo.<br>` +
+                        `<div style="margin-top:8px;"><a href="https://edmprofessor-1542b.web.app/respostas_avaliacao.html${escapeHtml(window.location.hash || '')}" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#2563eb;color:#fff !important;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.8rem;"><i class="fab fa-google"></i> Abrir no Domínio Oficial (Login Google)</a></div>`,
+                        'warning'
+                    );
                     return;
                 }
 
