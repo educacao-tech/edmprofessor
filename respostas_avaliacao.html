@@ -1873,8 +1873,11 @@
                     <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="openRascunhosModal()" style="border-color: #f59e0b; color: #b45309;" title="Ver e reiniciar avaliações que foram iniciadas mas não concluídas">
                         <i class="fas fa-rotate-left"></i> Avaliações em Andamento (<span id="iniciadasCount">0</span>)
                     </button>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="printBlankEvaluationForm()" title="Imprimir formulário de avaliação oficial em branco para preenchimento manual em papel" style="box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
-                        <i class="fas fa-print"></i> Imprimir Formulário em Branco
+                    <button type="button" class="btn btn-primary btn-sm" onclick="exportBlankQuestionsPDF()" title="Salvar ou imprimir a matriz atual de questões em branco em formato PDF" style="box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
+                        <i class="fas fa-file-pdf"></i> Em Branco (PDF)
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="exportBlankQuestionsDOCX()" style="border-color: #2563eb; color: #1d4ed8; font-weight: 700;" title="Baixar a matriz atual de questões em branco em arquivo Word (.docx)">
+                        <i class="fas fa-file-word"></i> Em Branco (DOCX)
                     </button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="loadAvaliacoes()" title="Recarregar dados">
                         <i class="fas fa-rotate"></i> Atualizar
@@ -2286,6 +2289,12 @@
                         </button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="handleManualRenumberQuestions()" title="Renumerar sequencialmente todas as questões de 1 a N respeitando os blocos">
                             <i class="fas fa-arrow-down-1-9"></i> Renumerar (1 a N)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportBlankQuestionsPDF()" style="border-color: #dc2626; color: #dc2626; font-weight: 700;" title="Salvar ou imprimir as questões atuais em branco em PDF">
+                            <i class="fas fa-file-pdf"></i> Em Branco (PDF)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportBlankQuestionsDOCX()" style="border-color: #2563eb; color: #1d4ed8; font-weight: 700;" title="Baixar as questões atuais em branco em Word (.docx)">
+                            <i class="fas fa-file-word"></i> Em Branco (DOCX)
                         </button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="exportQuestionsJson()" title="Exportar matriz completa de questões em arquivo JSON (Backup)">
                             <i class="fas fa-download"></i> Exportar JSON
@@ -4237,6 +4246,316 @@
             } catch (err) {
                 console.error("Erro ao salvar reordenação:", err);
                 alert("Erro ao salvar ordem no Firestore: " + err.message);
+            }
+        };
+
+        // =========================================================================
+        // EXPORTAR QUESTÕES EM BRANCO EM PDF E DOCX (MATRIZ ATUAL DINÂMICA)
+        // =========================================================================
+        async function getActiveQuestionsForBlankExport() {
+            if (!Array.isArray(currentQuestionsData) || currentQuestionsData.length === 0) {
+                try {
+                    if (typeof window.loadQuestionsMatrix === 'function') {
+                        await window.loadQuestionsMatrix();
+                    }
+                } catch (e) {}
+            }
+            return (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0)
+                ? currentQuestionsData
+                : DEFAULT_QUESTIONS_DATA;
+        }
+
+        function buildBlankQuestionsPrintableHtml(questions) {
+            const nowStr = new Date().toLocaleDateString('pt-BR');
+            let blocksHtml = '';
+            let currentBloco = '';
+
+            questions.forEach((q, idx) => {
+                const num = q.num || (idx + 1);
+                const blocoLabel = q.blocoTitle || `Bloco ${q.bloco || 1}`;
+                const cleanTitle = (q.title || `Questão ${num}`).replace(/^(\(?q?\d+[\.\)\-:]?\s*)+/i, '').trim();
+                const reqStar = (q.required !== false && q.type !== 'conditional_text') ? ' <span style="color:#dc2626;">*</span>' : '';
+
+                if (blocoLabel !== currentBloco) {
+                    currentBloco = blocoLabel;
+                    blocksHtml += `<div class="block-header">${escapeHtml(currentBloco)}</div>`;
+                }
+
+                let bodyHtml = '';
+                if (q.type === 'radio' || q.type === 'checkbox') {
+                    const mark = q.type === 'checkbox' ? '&#9744;' : '(&nbsp;&nbsp;)';
+                    const opts = Array.isArray(q.options) ? q.options : [];
+                    bodyHtml = `<div class="opts-list">` + opts.map(o =>
+                        `<div class="opt-item"><span class="opt-mark">${mark}</span> ${escapeHtml(o)}</div>`
+                    ).join('') + `</div>`;
+                } else {
+                    const note = q.type === 'conditional_text'
+                        ? `<div class="cond-hint">Responder apenas caso tenha marcado "Não" ou "Em dúvida" na questão anterior.</div>`
+                        : '';
+                    bodyHtml = note + `<div class="lines-box"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>`;
+                }
+
+                blocksHtml += `
+                    <div class="q-box">
+                        <div class="q-title"><strong>${num}.</strong> ${escapeHtml(cleanTitle)}${reqStar}</div>
+                        ${bodyHtml}
+                    </div>
+                `;
+            });
+
+            const css = [
+                '@page { size: A4; margin: 16mm 14mm; }',
+                'body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; font-size: 11.5px; line-height: 1.45; margin: 0; padding: 16px; }',
+                '.doc-header { border-bottom: 2.5px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }',
+                '.doc-header h1 { margin: 0 0 3px 0; font-size: 16px; color: #1d4ed8; }',
+                '.doc-header .sub { font-size: 11px; color: #475569; }',
+                '.ident-box { border: 1px solid #94a3b8; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; background: #f8fafc; }',
+                '.ident-row { margin-bottom: 7px; font-size: 11px; }',
+                '.ident-row:last-child { margin-bottom: 0; }',
+                '.block-header { background: #eff6ff; border-left: 4px solid #1d4ed8; color: #1e3a8a; font-weight: 800; font-size: 12px; padding: 6px 10px; margin: 14px 0 8px 0; page-break-after: avoid; }',
+                '.q-box { border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; page-break-inside: avoid; }',
+                '.q-title { font-size: 11.5px; margin-bottom: 6px; color: #0f172a; }',
+                '.opts-list { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-left: 8px; }',
+                '.opt-item { font-size: 11px; min-width: 42%; }',
+                '.opt-mark { font-weight: 700; margin-right: 4px; color: #334155; }',
+                '.cond-hint { font-size: 10px; color: #b45309; font-style: italic; margin-bottom: 4px; }',
+                '.lines-box { margin-top: 4px; }',
+                '.line { border-bottom: 1px solid #94a3b8; height: 20px; width: 100%; }',
+                '.sig-box { margin-top: 22px; border: 1px dashed #64748b; border-radius: 6px; padding: 14px; page-break-inside: avoid; }',
+                '.sig-grid { display: flex; justify-content: space-between; gap: 36px; margin-top: 28px; }',
+                '.sig-line { flex: 1; border-top: 1px solid #0f172a; text-align: center; padding-top: 5px; font-size: 11px; font-weight: 700; }',
+                '@media print { body { padding: 0; } .no-print { display: none !important; } }'
+            ].join('\n');
+
+            return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Avaliação Anual EDM 2026 — Formulário em Branco</title><style>' + css + '<' + '/style><' + '/head><body>' +
+                '<div class="no-print" style="margin-bottom:14px;padding:10px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+                '<span style="font-size:12px;color:#1e3a8a;font-weight:700;">Formulário em Branco (' + questions.length + ' questões ativas) — Escolha "Salvar como PDF" na janela de impressão.</span>' +
+                '<button onclick="window.print()" style="padding:8px 16px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Salvar PDF / Imprimir</button></div>' +
+                '<div class="doc-header"><div><h1>Avaliação Anual — Educação Digital e Midiática (EDM 2026)</h1>' +
+                '<div class="sub">Secretaria Municipal de Educação de Batatais • Formulário Oficial em Branco (' + questions.length + ' questões)</div></div>' +
+                '<div style="font-size:10px;color:#64748b;text-align:right;">Emitido em: ' + nowStr + '</div></div>' +
+                '<div class="ident-box">' +
+                '<div class="ident-row"><strong>Professor(a):</strong> ______________________________________________________ &nbsp;&nbsp; <strong>Data:</strong> ____/____/2026</div>' +
+                '<div class="ident-row"><strong>E-mail Institucional:</strong> ________________________________________________ &nbsp;&nbsp; <strong>Turno:</strong> (&nbsp;&nbsp;) Manhã &nbsp; (&nbsp;&nbsp;) Tarde &nbsp; (&nbsp;&nbsp;) Integral</div>' +
+                '<div class="ident-row"><strong>Escola:</strong> (&nbsp;&nbsp;) Alzira Acra &nbsp; (&nbsp;&nbsp;) Anna Bonagura &nbsp; (&nbsp;&nbsp;) Braga Morato &nbsp; (&nbsp;&nbsp;) CAIC &nbsp; (&nbsp;&nbsp;) Célia Bueno &nbsp; (&nbsp;&nbsp;) Esther Vianna &nbsp; (&nbsp;&nbsp;) Padre Benito</div>' +
+                '<div class="ident-row"><strong>Ano(s) / Turma(s):</strong> ______________________________________________________________________________</div>' +
+                '</div>' +
+                blocksHtml +
+                '<div class="sig-box"><div style="font-size:11px;font-weight:700;margin-bottom:4px;">TERMO DE CONFIRMAÇÃO E ASSINATURA DOCENTE</div>' +
+                '<div style="font-size:10.5px;color:#334155;">Declaro que participei das atividades formativas e pedagógicas de Educação Digital e Midiática (EDM) em 2026 e que as informações registradas expressam minha prática docente.</div>' +
+                '<div class="sig-grid"><div class="sig-line">Assinatura do(a) Professor(a)</div><div class="sig-line" style="max-width:190px;">Data: ____ / ____ / 2026</div></div></div>' +
+                '<' + '/body><' + '/html>';
+        }
+
+        window.exportBlankQuestionsPDF = async () => {
+            const questions = await getActiveQuestionsForBlankExport();
+            const win = window.open('', '_blank', 'width=960,height=800');
+            if (!win) {
+                alert('Permita pop-ups para gerar o PDF das questões em branco.');
+                return;
+            }
+            win.document.open();
+            win.document.write(buildBlankQuestionsPrintableHtml(questions));
+            win.document.close();
+            setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 350);
+        };
+
+        async function ensureDocxLibraryLoaded() {
+            if (window.docx && window.docx.Document && window.docx.Packer) return window.docx;
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+                script.onload = () => (window.docx ? resolve(window.docx) : reject(new Error('Biblioteca docx indisponível')));
+                script.onerror = () => reject(new Error('Falha ao carregar biblioteca docx'));
+                document.head.appendChild(script);
+            });
+        }
+
+        window.exportBlankQuestionsDOCX = async () => {
+            const questions = await getActiveQuestionsForBlankExport();
+            const dateSlug = new Date().toISOString().slice(0, 10);
+
+            try {
+                const docxLib = await ensureDocxLibraryLoaded();
+                const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle, ShadingType } = docxLib;
+
+                const children = [];
+
+                // Cabeçalho Institucional
+                children.push(
+                    new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 60 },
+                        children: [new TextRun({ text: 'SECRETARIA MUNICIPAL DE EDUCAÇÃO DE BATATAIS', bold: true, size: 22, color: '1D4ED8', font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 60 },
+                        children: [new TextRun({ text: 'AVALIAÇÃO ANUAL – EDUCAÇÃO DIGITAL E MIDIÁTICA (EDM 2026)', bold: true, size: 26, color: '0F172A', font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 200 },
+                        border: { bottom: { color: '1D4ED8', space: 6, style: BorderStyle.SINGLE, size: 12 } },
+                        children: [new TextRun({ text: `Formulário Oficial em Branco (${questions.length} questões) • Emitido em ${new Date().toLocaleDateString('pt-BR')}`, size: 18, color: '475569', font: 'Calibri' })]
+                    })
+                );
+
+                // Bloco de Identificação
+                children.push(
+                    new Paragraph({
+                        spacing: { before: 120, after: 80 },
+                        shading: { type: ShadingType.CLEAR, fill: 'F1F5F9' },
+                        children: [new TextRun({ text: '  IDENTIFICAÇÃO DO(A) PROFESSOR(A)', bold: true, size: 20, color: '1E3A8A', font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                        spacing: { after: 80 },
+                        children: [
+                            new TextRun({ text: 'Professor(a): ', bold: true, size: 20, font: 'Calibri' }),
+                            new TextRun({ text: '_____________________________________________________   ', size: 20, font: 'Calibri' }),
+                            new TextRun({ text: 'Data: ', bold: true, size: 20, font: 'Calibri' }),
+                            new TextRun({ text: '____/____/2026', size: 20, font: 'Calibri' })
+                        ]
+                    }),
+                    new Paragraph({
+                        spacing: { after: 80 },
+                        children: [
+                            new TextRun({ text: 'E-mail: ', bold: true, size: 20, font: 'Calibri' }),
+                            new TextRun({ text: '__________________________________________   ', size: 20, font: 'Calibri' }),
+                            new TextRun({ text: 'Turno: ', bold: true, size: 20, font: 'Calibri' }),
+                            new TextRun({ text: '(  ) Manhã   (  ) Tarde   (  ) Integral', size: 20, font: 'Calibri' })
+                        ]
+                    }),
+                    new Paragraph({
+                        spacing: { after: 80 },
+                        children: [
+                            new TextRun({ text: 'Escola: ', bold: true, size: 20, font: 'Calibri' }),
+                            new TextRun({ text: '(  ) Alzira Acra   (  ) Anna Bonagura   (  ) Braga Morato   (  ) CAIC   (  ) Célia Bueno   (  ) Esther Vianna   (  ) Padre Benito', size: 19, font: 'Calibri' })
+                        ]
+                    }),
+                    new Paragraph({
+                        spacing: { after: 200 },
+                        children: [
+                            new TextRun({ text: 'Ano(s) / Turma(s): ', bold: true, size: 20, font: 'Calibri' }),
+                            new TextRun({ text: '________________________________________________________________________', size: 20, font: 'Calibri' })
+                        ]
+                    })
+                );
+
+                // Questões agrupadas por bloco
+                let currentBloco = '';
+                questions.forEach((q, idx) => {
+                    const num = q.num || (idx + 1);
+                    const blocoLabel = q.blocoTitle || `Bloco ${q.bloco || 1}`;
+                    const cleanTitle = (q.title || `Questão ${num}`).replace(/^(\(?q?\d+[\.\)\-:]?\s*)+/i, '').trim();
+
+                    if (blocoLabel !== currentBloco) {
+                        currentBloco = blocoLabel;
+                        children.push(
+                            new Paragraph({
+                                spacing: { before: 220, after: 100 },
+                                shading: { type: ShadingType.CLEAR, fill: 'EFF6FF' },
+                                border: { left: { color: '1D4ED8', space: 8, style: BorderStyle.SINGLE, size: 18 } },
+                                keepNext: true,
+                                children: [new TextRun({ text: ` ${currentBloco}`, bold: true, size: 22, color: '1E3A8A', font: 'Calibri' })]
+                            })
+                        );
+                    }
+
+                    children.push(
+                        new Paragraph({
+                            spacing: { before: 120, after: 60 },
+                            keepNext: true,
+                            children: [
+                                new TextRun({ text: `${num}. `, bold: true, size: 21, color: '0F172A', font: 'Calibri' }),
+                                new TextRun({ text: cleanTitle, bold: true, size: 21, color: '0F172A', font: 'Calibri' })
+                            ]
+                        })
+                    );
+
+                    if (q.type === 'radio' || q.type === 'checkbox') {
+                        const mark = q.type === 'checkbox' ? '☐  ' : '(   )  ';
+                        const opts = Array.isArray(q.options) ? q.options : [];
+                        opts.forEach(opt => {
+                            children.push(
+                                new Paragraph({
+                                    indent: { left: 320 },
+                                    spacing: { after: 40 },
+                                    children: [new TextRun({ text: `${mark}${opt}`, size: 20, color: '334155', font: 'Calibri' })]
+                                })
+                            );
+                        });
+                    } else {
+                        if (q.type === 'conditional_text') {
+                            children.push(
+                                new Paragraph({
+                                    indent: { left: 200 },
+                                    spacing: { after: 40 },
+                                    children: [new TextRun({ text: 'Responder apenas caso tenha marcado "Não" ou "Em dúvida" na questão anterior.', italics: true, size: 18, color: 'B45309', font: 'Calibri' })]
+                                })
+                            );
+                        }
+                        for (let l = 0; l < 4; l++) {
+                            children.push(
+                                new Paragraph({
+                                    spacing: { before: 120, after: 40 },
+                                    border: { bottom: { color: '94A3B8', space: 2, style: BorderStyle.SINGLE, size: 6 } },
+                                    children: [new TextRun({ text: ' ', size: 20 })]
+                                })
+                            );
+                        }
+                    }
+                });
+
+                // Rodapé de Assinatura
+                children.push(
+                    new Paragraph({
+                        spacing: { before: 320, after: 80 },
+                        children: [new TextRun({ text: 'TERMO DE CONFIRMAÇÃO E ASSINATURA DOCENTE', bold: true, size: 20, color: '0F172A', font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                        spacing: { after: 360 },
+                        children: [new TextRun({ text: 'Declaro que participei das atividades formativas e pedagógicas de Educação Digital e Midiática (EDM) em 2026 e que as informações registradas expressam minha prática docente.', size: 19, color: '334155', font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { before: 200 },
+                        children: [new TextRun({ text: '____________________________________________        ______________________', size: 20, font: 'Calibri' })]
+                    }),
+                    new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        children: [new TextRun({ text: 'Assinatura do(a) Professor(a)                                              Data: ____/____/2026', bold: true, size: 18, color: '334155', font: 'Calibri' })]
+                    })
+                );
+
+                const docObj = new Document({
+                    sections: [{
+                        properties: { page: { margin: { top: 900, right: 900, bottom: 900, left: 900 } } },
+                        children
+                    }]
+                });
+
+                const blob = await Packer.toBlob(docObj);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Avaliacao_EDM_2026_Em_Branco_${dateSlug}.docx`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.warn('Fallback para Word (.doc) compatível:', err);
+                const htmlFallback = buildBlankQuestionsPrintableHtml(questions);
+                const blob = new Blob(['\ufeff', htmlFallback], { type: 'application/msword;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Avaliacao_EDM_2026_Em_Branco_${dateSlug}.doc`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
             }
         };
 
