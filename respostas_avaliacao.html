@@ -2061,16 +2061,7 @@
                     <div style="flex: 1.3; min-width: 240px;">
                         <label for="selectQualitativeQ" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Selecione a Questão Dissertativa:</label>
                         <select id="selectQualitativeQ" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
-                            <option value="q4">4. Dificuldades na organização e no planejamento das aulas</option>
-                            <option value="q8" selected>8. Atividades ou experiências com maior sucesso e por quê</option>
-                            <option value="q13">13. Aprendizagens mais significativas e habilidades a fortalecer</option>
-                            <option value="q16">16. Recursos, materiais, formações ou orientações para 2027</option>
-                            <option value="q22">22. O que realizou bem e o que faria diferente</option>
-                            <option value="q23">23. Aspecto da prática pedagógica em que gostaria de investir</option>
-                            <option value="q24">24. Mudanças necessárias para tornar aulas mais eficientes</option>
-                            <option value="q25">25. Sugestão/contribuição para fortalecer a EDM na rede</option>
-                            <option value="q26">26. Definição da experiência como professor(a) em 2026</option>
-                            <option value="q28">28. Motivo da dúvida ou desistência de pegar aulas em 2027</option>
+                            <option value="">Carregando questões dissertativas...</option>
                         </select>
                     </div>
                     <div style="min-width: 170px;">
@@ -3039,6 +3030,7 @@
             try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
             try { if (typeof window.loadGoldQuotes === 'function') await window.loadGoldQuotes(); } catch (e) {}
+            try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
             try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
             try { if (typeof renderAdvancedAnalyticsTab === 'function') renderAdvancedAnalyticsTab(); } catch (e) { console.error("Erro em renderAdvancedAnalyticsTab:", e); }
@@ -4196,6 +4188,9 @@
             }
 
             renderQuestionsManagementUI();
+            if (typeof window.populateQualitativeQuestionSelect === 'function') {
+                window.populateQualitativeQuestionSelect();
+            }
 
             if (window.location.hash === '#questoes') {
                 switchAdminTab('questoes');
@@ -7398,9 +7393,91 @@
             URL.revokeObjectURL(url);
         };
 
+        // Popula dinamicamente o seletor de Questões Dissertativas a partir da matriz ativa do Firestore
+        window.populateQualitativeQuestionSelect = () => {
+            const sel = document.getElementById('selectQualitativeQ');
+            if (!sel) return;
+            const prevVal = sel.value;
+            const activeQuestions = (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0)
+                ? currentQuestionsData
+                : DEFAULT_QUESTIONS_DATA;
+
+            const isDissertativeType = (t) => {
+                const nt = String(t || '').toLowerCase().trim();
+                return nt === 'text' || nt === 'textarea' || nt === 'dissertativa' || nt === 'aberta';
+            };
+
+            const countTextAnswers = (key, onlyOthers = false) => {
+                let c = 0;
+                allAvaliacoes.forEach(item => {
+                    const resp = item.respostas || {};
+                    const val = onlyOthers ? resp[`${key}_outros`] : resp[key];
+                    if (val && typeof val === 'string' && val.trim()) c++;
+                });
+                return c;
+            };
+
+            const formatTitle = (q, idx) => {
+                const raw = String(q.title || q.key || '').trim();
+                if (/^\d+\s*[.)\-–]/.test(raw)) return raw;
+                return `${q.num || (idx + 1)}. ${raw}`;
+            };
+
+            const dissertativeOpts = [];
+            const othersOpts = [];
+
+            activeQuestions.forEach((q, idx) => {
+                const labelBase = formatTitle(q, idx);
+                if (isDissertativeType(q.type)) {
+                    const cnt = countTextAnswers(q.key, false);
+                    dissertativeOpts.push({
+                        value: q.key,
+                        label: `${labelBase}${allAvaliacoes.length > 0 ? ` (${cnt} resp.)` : ''}`
+                    });
+                } else {
+                    const cntOutros = countTextAnswers(q.key, true);
+                    if (cntOutros > 0) {
+                        othersOpts.push({
+                            value: `outros:${q.key}`,
+                            label: `${labelBase} — Campo "Outros" (${cntOutros} resp.)`
+                        });
+                    }
+                }
+            });
+
+            let html = '';
+            if (dissertativeOpts.length > 0) {
+                html += `<optgroup label="Questões Dissertativas (${dissertativeOpts.length})">` +
+                    dissertativeOpts.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('') +
+                    `</optgroup>`;
+            }
+            if (othersOpts.length > 0) {
+                html += `<optgroup label="Comentários em 'Outros' — Questões Objetivas (${othersOpts.length})">` +
+                    othersOpts.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('') +
+                    `</optgroup>`;
+            }
+            if (!html) {
+                html = `<option value="">Nenhuma questão dissertativa cadastrada</option>`;
+            }
+
+            sel.innerHTML = html;
+            const validValues = [...dissertativeOpts, ...othersOpts].map(o => o.value);
+            if (prevVal && validValues.includes(prevVal)) {
+                sel.value = prevVal;
+            } else if (validValues.length > 0) {
+                sel.value = validValues[0];
+            }
+        };
+
         // Renderização de Respostas Dissertativas (Qualitativas) com Nuvem de Tags, Filtros Combinados, Citações de Ouro e Highlight
         window.renderQualitativeAnswers = () => {
-            const qKey = document.getElementById('selectQualitativeQ')?.value || 'q8';
+            const selQ = document.getElementById('selectQualitativeQ');
+            if (selQ && (!selQ.value || selQ.options.length <= 1) && typeof window.populateQualitativeQuestionSelect === 'function') {
+                window.populateQualitativeQuestionSelect();
+            }
+            const rawQKey = selQ?.value || '';
+            const isOthersMode = rawQKey.startsWith('outros:');
+            const qKey = isOthersMode ? rawQKey.slice(7) : rawQKey;
             const schoolFilterVal = (document.getElementById('filterQualitativeSchool')?.value || '').toUpperCase().trim();
             const anoFilterVal = (document.getElementById('filterQualitativeAno')?.value || '').toUpperCase().trim();
             const periodoFilterVal = (document.getElementById('filterQualitativePeriodo')?.value || '').toUpperCase().trim();
@@ -7433,8 +7510,8 @@
                 if (anoFilterVal && extractAnoSortInfo(item).label !== anoFilterVal) return;
                 if (periodoFilterVal && extractPeriodoSortInfo(item).label !== periodoFilterVal) return;
                 const resp = item.respostas || {};
-                let answer = resp[qKey];
-                if (resp[`${qKey}_outros`]) answer = (answer ? answer + " | Outros: " : "Outros: ") + resp[`${qKey}_outros`];
+                let answer = isOthersMode ? resp[`${qKey}_outros`] : resp[qKey];
+                if (!isOthersMode && resp[`${qKey}_outros`]) answer = (answer ? answer + " | Outros: " : "Outros: ") + resp[`${qKey}_outros`];
                 if (answer && typeof answer === 'string' && answer.trim()) {
                     const cleanAnswer = answer.trim();
                     allAnswersForQ.push(cleanAnswer);
