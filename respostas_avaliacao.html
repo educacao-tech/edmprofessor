@@ -2058,11 +2058,22 @@
             <!-- ABA 2: DESTAQUES QUALITATIVOS (DISSERTATIVAS) -->
             <div id="pane-qualitativo" class="admin-tab-pane">
                 <div class="qualitative-controls">
-                    <div style="flex: 1.3; min-width: 240px;">
-                        <label for="selectQualitativeQ" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Selecione a Questão:</label>
-                        <select id="selectQualitativeQ" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
+                    <div style="flex: 1.5; min-width: 260px; position: relative;" id="qualPickerContainer">
+                        <label for="qualPickerBtn" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Selecione a Questão:</label>
+                        <select id="selectQualitativeQ" class="school-filter-select" style="display: none;" onchange="renderQualitativeAnswers()">
                             <option value="">Carregando questões...</option>
                         </select>
+                        <button type="button" id="qualPickerBtn" class="qual-picker-trigger" onclick="toggleQualitativePicker()" aria-haspopup="listbox" aria-expanded="false">
+                            <span id="qualPickerBtnText" class="qual-picker-trigger-text">Carregando questões...</span>
+                            <i class="fas fa-chevron-down qual-picker-chevron"></i>
+                        </button>
+                        <div id="qualPickerMenu" class="qual-picker-menu" role="listbox" style="display: none;">
+                            <div class="qual-picker-search-wrap">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="qualPickerSearch" placeholder="Filtrar pergunta por número ou palavra..." oninput="filterQualitativePickerOptions(this.value)" autocomplete="off">
+                            </div>
+                            <div id="qualPickerList" class="qual-picker-list"></div>
+                        </div>
                     </div>
                     <div style="min-width: 170px;">
                         <label for="filterQualitativeSchool" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Filtrar por Escola:</label>
@@ -7479,6 +7490,15 @@
             } else if (validValues.length > 0) {
                 sel.value = validValues[0];
             }
+
+            window._qualPickerGroups = [
+                ...(dissertativeOpts.length ? [{ title: `Questões Dissertativas / Abertas (${dissertativeOpts.length})`, items: dissertativeOpts }] : []),
+                ...(othersOpts.length ? [{ title: `Comentários em "Outros" (${othersOpts.length})`, items: othersOpts }] : []),
+                ...(objectiveOpts.length ? [{ title: `Questões Objetivas — Múltipla Escolha / Seleção (${objectiveOpts.length})`, items: objectiveOpts }] : [])
+            ];
+            if (typeof window.syncQualitativePickerUI === 'function') {
+                window.syncQualitativePickerUI();
+            }
         };
 
         // Renderização de Respostas Dissertativas (Qualitativas) com Nuvem de Tags, Filtros Combinados, Citações de Ouro e Highlight
@@ -9414,6 +9434,9 @@
                 const nextIdx = sel.selectedIndex + delta;
                 if (nextIdx < 0 || nextIdx >= sel.options.length) return;
                 sel.selectedIndex = nextIdx;
+                if (typeof window.syncQualitativePickerUI === 'function') {
+                    window.syncQualitativePickerUI();
+                }
                 if (typeof window.renderQualitativeAnswers === 'function') {
                     window.renderQualitativeAnswers();
                 }
@@ -9435,6 +9458,209 @@
                     window.updateStickyQualitativeBar();
                 }
             }, { passive: true });
+        })();
+    </script>
+
+    <!-- Estilos e Controle do Seletor Personalizado de Questões com Quebra de Texto -->
+    <style>
+        .qual-picker-trigger {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-color, #cbd5e1);
+            background: var(--card-bg, #ffffff);
+            color: var(--text-color, #0f172a);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .qual-picker-trigger:hover,
+        .qual-picker-trigger[aria-expanded="true"] {
+            border-color: var(--primary-color, #383d7f);
+            box-shadow: 0 0 0 3px rgba(56, 61, 127, 0.12);
+        }
+        .qual-picker-trigger-text {
+            flex: 1;
+            min-width: 0;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+        .qual-picker-chevron {
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            color: var(--text-secondary, #64748b);
+            transition: transform 0.2s ease;
+        }
+        .qual-picker-trigger[aria-expanded="true"] .qual-picker-chevron {
+            transform: rotate(180deg);
+        }
+        .qual-picker-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: min(740px, 92vw);
+            max-width: 92vw;
+            background: var(--card-bg, #ffffff);
+            border: 1.5px solid var(--primary-color, #383d7f);
+            border-radius: 12px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+            z-index: 1400;
+            overflow: hidden;
+        }
+        .qual-picker-search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            background: var(--bg-secondary, rgba(56, 61, 127, 0.04));
+        }
+        .qual-picker-search-wrap i {
+            color: var(--text-secondary, #64748b);
+            font-size: 0.82rem;
+        }
+        .qual-picker-search-wrap input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-color, #0f172a);
+            font-size: 0.84rem;
+            font-family: inherit;
+        }
+        .qual-picker-list {
+            max-height: 56vh;
+            overflow-y: auto;
+            padding: 6px;
+        }
+        .qual-picker-group-title {
+            padding: 8px 10px 5px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-color, #383d7f);
+            border-bottom: 1px dashed var(--border-color, #e2e8f0);
+            margin-top: 4px;
+        }
+        .qual-picker-group-title:first-child {
+            margin-top: 0;
+        }
+        .qual-picker-option {
+            width: 100%;
+            text-align: left;
+            padding: 9px 11px;
+            margin: 2px 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-color, #0f172a);
+            font-family: inherit;
+            font-size: 0.84rem;
+            line-height: 1.4;
+            white-space: normal;
+            word-break: break-word;
+            cursor: pointer;
+            display: block;
+            transition: background 0.14s ease;
+        }
+        .qual-picker-option:hover {
+            background: rgba(56, 61, 127, 0.09);
+        }
+        .qual-picker-option.active {
+            background: var(--primary-color, #383d7f);
+            color: #ffffff;
+            font-weight: 700;
+        }
+    </style>
+    <script>
+        (function initQualitativeCustomPicker() {
+            const esc = (s) => String(s || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+            window.syncQualitativePickerUI = (filterTerm = '') => {
+                const sel = document.getElementById('selectQualitativeQ');
+                const btnText = document.getElementById('qualPickerBtnText');
+                const listEl = document.getElementById('qualPickerList');
+                if (!sel) return;
+
+                const selectedOpt = sel.selectedOptions && sel.selectedOptions[0];
+                if (btnText) btnText.textContent = selectedOpt ? selectedOpt.textContent : 'Selecione uma questão';
+
+                if (!listEl) return;
+                const groups = window._qualPickerGroups || [];
+                const term = String(filterTerm || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+                const currentVal = sel.value;
+
+                let html = '';
+                groups.forEach(g => {
+                    const matched = g.items.filter(it => {
+                        if (!term) return true;
+                        const normLbl = String(it.label || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                        return normLbl.includes(term);
+                    });
+                    if (matched.length === 0) return;
+                    html += `<div class="qual-picker-group-title">${esc(g.title)}</div>`;
+                    matched.forEach(it => {
+                        const isAct = it.value === currentVal;
+                        html += `<button type="button" class="qual-picker-option ${isAct ? 'active' : ''}" role="option" aria-selected="${isAct}" data-qval="${esc(it.value)}" onclick="selectQualitativePickerValue(this.dataset.qval)">${esc(it.label)}</button>`;
+                    });
+                });
+
+                listEl.innerHTML = html || `<div style="padding:14px; text-align:center; font-size:0.82rem; color:var(--text-secondary);">Nenhuma pergunta encontrada para este filtro.</div>`;
+            };
+
+            window.toggleQualitativePicker = (forceClose = false) => {
+                const menu = document.getElementById('qualPickerMenu');
+                const btn = document.getElementById('qualPickerBtn');
+                const search = document.getElementById('qualPickerSearch');
+                if (!menu || !btn) return;
+                const isOpen = menu.style.display !== 'none';
+                if (forceClose || isOpen) {
+                    menu.style.display = 'none';
+                    btn.setAttribute('aria-expanded', 'false');
+                } else {
+                    if (search) search.value = '';
+                    window.syncQualitativePickerUI('');
+                    menu.style.display = 'block';
+                    btn.setAttribute('aria-expanded', 'true');
+                    setTimeout(() => { if (search) search.focus(); }, 30);
+                }
+            };
+
+            window.filterQualitativePickerOptions = (val) => {
+                window.syncQualitativePickerUI(val);
+            };
+
+            window.selectQualitativePickerValue = (val) => {
+                const sel = document.getElementById('selectQualitativeQ');
+                if (sel) sel.value = val;
+                window.toggleQualitativePicker(true);
+                window.syncQualitativePickerUI('');
+                if (typeof window.renderQualitativeAnswers === 'function') {
+                    window.renderQualitativeAnswers();
+                }
+            };
+
+            document.addEventListener('click', (e) => {
+                const wrap = document.getElementById('qualPickerContainer');
+                if (wrap && !wrap.contains(e.target)) {
+                    window.toggleQualitativePicker(true);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') window.toggleQualitativePicker(true);
+            });
         })();
     </script>
 </body>
