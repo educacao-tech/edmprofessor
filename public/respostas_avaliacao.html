@@ -2491,6 +2491,98 @@
                     </div>
                     <div id="trainingTracksGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;"></div>
                 </div>
+
+                <!-- =========================================================
+                     INTELIGÊNCIA ANALÍTICA AVANÇADA (6 MÓDULOS DE DECISÃO)
+                     ========================================================= -->
+                <div style="margin: 26px 0 14px 0; display: flex; align-items: center; gap: 10px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--cor_primaria-fundo); color: #fff; font-size: 0.9rem;">
+                        <i class="fas fa-microscope"></i>
+                    </span>
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-color);">Inteligência Analítica & Decisão Baseada em Dados</h3>
+                        <p style="margin: 0; font-size: 0.78rem; color: var(--text-secondary);">Score EDM/NPS, alertas automáticos, correlações estatísticas, análise de sentimento, quadrante de decisão e texto pronto para ofício.</p>
+                    </div>
+                </div>
+
+                <!-- Linha A: Score EDM / NPS + Painel de Alertas Automáticos -->
+                <div class="strategic-two-col">
+                    <!-- 1. Índice EDM 2026 & NPS -->
+                    <div class="strategic-section-card" style="margin-bottom: 0;">
+                        <div class="strategic-section-header">
+                            <div>
+                                <h3><i class="fas fa-award text-primary"></i> Índice EDM 2026 & NPS do Projeto</h3>
+                                <p>Score consolidado (0–100) e Net Promoter Score para comparação anual (2026 × 2027).</p>
+                            </div>
+                        </div>
+                        <div id="edmScoreNpsContainer"></div>
+                    </div>
+
+                    <!-- 2. Painel de Alertas & Pontos de Atenção Automáticos -->
+                    <div class="strategic-section-card" style="margin-bottom: 0;">
+                        <div class="strategic-section-header">
+                            <div>
+                                <h3><i class="fas fa-bell" style="color: #ef4444;"></i> Alertas & Pontos de Atenção Automáticos</h3>
+                                <p>Detecção automática de unidades abaixo da média, etapas críticas e escolas referência.</p>
+                            </div>
+                        </div>
+                        <div id="autoAlertsContainer" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;"></div>
+                    </div>
+                </div>
+
+                <!-- Linha B: Matriz de Correlação Pedagógica -->
+                <div class="strategic-section-card">
+                    <div class="strategic-section-header">
+                        <div>
+                            <h3><i class="fas fa-diagram-project text-primary"></i> Matriz de Correlação Pedagógica (Descobertas Estatísticas)</h3>
+                            <p>Cruza variáveis entre si para identificar o que realmente impulsiona o aproveitamento dos alunos e a retenção docente.</p>
+                        </div>
+                    </div>
+                    <div id="correlationInsightsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;"></div>
+                </div>
+
+                <!-- Linha C: Termômetro de Sentimento + Matriz Impacto x Frequência -->
+                <div class="strategic-two-col">
+                    <!-- 4. Termômetro de Sentimento das Respostas Abertas -->
+                    <div class="strategic-section-card" style="margin-bottom: 0;">
+                        <div class="strategic-section-header">
+                            <div>
+                                <h3><i class="fas fa-temperature-half text-primary"></i> Termômetro de Sentimento (Respostas Abertas)</h3>
+                                <p>Análise léxica do tom das respostas dissertativas por escola e na rede geral.</p>
+                            </div>
+                        </div>
+                        <div id="sentimentOverallBar" style="margin-bottom: 12px;"></div>
+                        <div id="sentimentBySchoolList" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;"></div>
+                    </div>
+
+                    <!-- 5. Matriz Impacto x Frequência (Quadrante de Decisão 2027) -->
+                    <div class="strategic-section-card" style="margin-bottom: 0;">
+                        <div class="strategic-section-header">
+                            <div>
+                                <h3><i class="fas fa-crosshairs text-primary"></i> Matriz Impacto × Frequência (Priorização 2027)</h3>
+                                <p>Eixo X: % de citações na rede • Eixo Y: impacto na retenção/aproveitamento.</p>
+                            </div>
+                        </div>
+                        <div style="position: relative; height: 245px; width: 100%;">
+                            <canvas id="chartImpactMatrix"></canvas>
+                        </div>
+                        <div id="impactQuadrantTags" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.74rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Linha D: Síntese Narrativa Automática (Ofício / Relatório SME) -->
+                <div class="strategic-section-card" style="border-left: 4px solid var(--cor_primaria-fundo);">
+                    <div class="strategic-section-header">
+                        <div>
+                            <h3><i class="fas fa-file-pen text-primary"></i> Síntese Narrativa Automática (Pronta para Ofício / Relatório SME)</h3>
+                            <p>Texto executivo gerado automaticamente em português formal a partir dos dados reais da avaliação.</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="copyNarrativeSynthesis()" style="font-weight: 700;">
+                            <i class="fas fa-copy"></i> Copiar Texto para Word / Ofício
+                        </button>
+                    </div>
+                    <div id="narrativeSynthesisBox" style="background: var(--zebra-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px 18px; font-size: 0.88rem; line-height: 1.65; color: var(--text-color); white-space: pre-line;"></div>
+                </div>
             </div>
 
             <!-- ABA 4: GESTÃO DA MATRIZ DE QUESTÕES -->
@@ -6046,6 +6138,378 @@
                         </div>
                     `;
                 }).join('');
+            }
+
+            // 6. Renderiza os 6 módulos de Inteligência Analítica Avançada
+            if (typeof renderAnalyticalIntelligence === 'function') {
+                renderAnalyticalIntelligence();
+            }
+        };
+
+        // =========================================================================
+        // INTELIGÊNCIA ANALÍTICA: SCORE/NPS, ALERTAS, CORRELAÇÕES, SENTIMENTO,
+        // MATRIZ IMPACTO × FREQUÊNCIA & SÍNTESE NARRATIVA AUTOMÁTICA
+        // =========================================================================
+        window.renderAnalyticalIntelligence = () => {
+            const analytics = window._lastStrategicAnalytics || computeStrategicAnalytics();
+            const keys = resolveAdvancedKeys();
+            const safeStr = (v) => Array.isArray(v) ? v.join(' ').trim() : String(v || '').trim();
+            const norm = (s) => safeStr(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const totalDocs = allAvaliacoes.length;
+
+            // --- 1. ÍNDICE EDM 2026 (0–100) & NPS ---
+            const npsContainer = document.getElementById('edmScoreNpsContainer');
+            const { networkAvg, retention, schoolsStats, topBottlenecks } = analytics;
+            const edmScore = networkAvg.avg ?? 0;
+            const totRet = retention.total || 0;
+            const promPct = totRet > 0 ? Math.round((retention.certeza / totRet) * 100) : 0;
+            const neutPct = totRet > 0 ? Math.round((retention.provavelmente / totRet) * 100) : 0;
+            const detPct = totRet > 0 ? Math.round(((retention.nao + retention.duvida) / totRet) * 100) : 0;
+            const npsScore = promPct - detPct;
+            let npsZone = { label: 'Zona Crítica', color: '#dc2626' };
+            if (npsScore >= 75) npsZone = { label: 'Zona de Excelência', color: '#059669' };
+            else if (npsScore >= 50) npsZone = { label: 'Zona de Qualidade', color: '#2563eb' };
+            else if (npsScore >= 0) npsZone = { label: 'Zona de Aperfeiçoamento', color: '#d97706' };
+
+            if (npsContainer) {
+                npsContainer.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                        <div style="background: rgba(56,61,127,0.08); border: 1px solid rgba(56,61,127,0.28); border-radius: 12px; padding: 14px; text-align: center;">
+                            <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--primary-color);">Índice EDM 2026</div>
+                            <div style="font-size: 2rem; font-weight: 800; color: var(--primary-color); line-height: 1.15; margin: 4px 0;">${edmScore}<span style="font-size:0.9rem;opacity:0.7;">/100</span></div>
+                            <div style="font-size: 0.74rem; color: var(--text-secondary);">Média global dos 5 pilares</div>
+                        </div>
+                        <div style="background: var(--zebra-bg); border: 1px solid var(--border-color); border-top: 3px solid ${npsZone.color}; border-radius: 12px; padding: 14px; text-align: center;">
+                            <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: ${npsZone.color};">NPS do Projeto</div>
+                            <div style="font-size: 2rem; font-weight: 800; color: ${npsZone.color}; line-height: 1.15; margin: 4px 0;">${npsScore >= 0 ? '+' : ''}${npsScore}</div>
+                            <div style="font-size: 0.74rem; font-weight: 700; color: ${npsZone.color};">${npsZone.label}</div>
+                        </div>
+                    </div>
+                    <div class="retention-bar-track" style="height: 14px;">
+                        <div style="width:${promPct}%;background:#10b981;" title="Promotores: ${promPct}%"></div>
+                        <div style="width:${neutPct}%;background:#3b82f6;" title="Neutros: ${neutPct}%"></div>
+                        <div style="width:${detPct}%;background:#ef4444;" title="Detratores: ${detPct}%"></div>
+                    </div>
+                    <div class="retention-legend" style="margin-bottom: 0;">
+                        <span><i class="legend-dot" style="background:#10b981;"></i> Promotores (${promPct}%)</span>
+                        <span><i class="legend-dot" style="background:#3b82f6;"></i> Neutros (${neutPct}%)</span>
+                        <span><i class="legend-dot" style="background:#ef4444;"></i> Detratores (${detPct}%)</span>
+                    </div>
+                `;
+            }
+
+            // --- 2. PAINEL DE ALERTAS & PONTOS DE ATENÇÃO AUTOMÁTICOS ---
+            const alertsEl = document.getElementById('autoAlertsContainer');
+            const alerts = [];
+            schoolsStats.forEach(s => {
+                if (s.count === 0) return;
+                if (s.avg !== null && networkAvg.avg !== null) {
+                    const diff = s.avg - networkAvg.avg;
+                    if (diff <= -15) {
+                        alerts.push({ type: 'critical', icon: 'fa-circle-exclamation', text: `<strong>${escapeHtml(s.school)}</strong> está <strong>${Math.abs(diff)} p.p. abaixo</strong> da média da rede no Índice Geral (${s.avg}% vs. ${networkAvg.avg}%). Priorizar acompanhamento.` });
+                    } else if (diff <= -8) {
+                        alerts.push({ type: 'warn', icon: 'fa-triangle-exclamation', text: `<strong>${escapeHtml(s.school)}</strong> apresenta índice ${Math.abs(diff)} p.p. abaixo da média geral (${s.avg}%).` });
+                    }
+                }
+                if (s.seg !== null && s.seg < 65) {
+                    alerts.push({ type: 'warn', icon: 'fa-chalkboard-user', text: `<strong>${escapeHtml(s.school)}</strong> tem índice de Segurança Docente em <strong>${s.seg}%</strong> — recomendada oficina formativa direcionada.` });
+                }
+                if (s.cont !== null && s.cont < 70) {
+                    alerts.push({ type: 'critical', icon: 'fa-door-open', text: `<strong>${escapeHtml(s.school)}</strong> apresenta risco elevado de rotatividade em 2027 (Continuidade: <strong>${s.cont}%</strong>).` });
+                }
+                if (s.avg !== null && s.avg >= 90 && s.count >= 2) {
+                    alerts.push({ type: 'ok', icon: 'fa-trophy', text: `<strong>${escapeHtml(s.school)}</strong> é destaque positivo da rede com <strong>${s.avg}%</strong> de índice geral (${s.count} respostas).` });
+                }
+            });
+
+            // Alerta de tempo insuficiente na rede
+            let tempoTotal = 0, tempoInsuf = 0;
+            allAvaliacoes.forEach(a => {
+                const v = norm(a.respostas?.[keys.tempo]);
+                if (!v) return;
+                tempoTotal++;
+                if (v.includes('nao') || v.includes('parcial')) tempoInsuf++;
+            });
+            if (tempoTotal > 0 && Math.round((tempoInsuf / tempoTotal) * 100) >= 35) {
+                const pctT = Math.round((tempoInsuf / tempoTotal) * 100);
+                alerts.unshift({ type: 'warn', icon: 'fa-hourglass-end', text: `<strong>${pctT}% dos docentes da rede</strong> relataram tempo de aula parcial ou insuficiente — ponto estratégico para grade 2027.` });
+            }
+
+            if (alertsEl) {
+                if (alerts.length === 0) {
+                    alertsEl.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,0.08);color:#059669;font-size:0.82rem;font-weight:600;"><i class="fas fa-check-circle"></i> Nenhum alerta crítico detectado — indicadores equilibrados em toda a rede!</div>`;
+                } else {
+                    const styleMap = {
+                        critical: 'border-left:3.5px solid #dc2626;background:rgba(239,68,68,0.07);color:var(--text-color);',
+                        warn: 'border-left:3.5px solid #f59e0b;background:rgba(245,158,11,0.08);color:var(--text-color);',
+                        ok: 'border-left:3.5px solid #10b981;background:rgba(16,185,129,0.08);color:var(--text-color);'
+                    };
+                    const iconColor = { critical: '#dc2626', warn: '#d97706', ok: '#059669' };
+                    alertsEl.innerHTML = alerts.map(al => `
+                        <div style="${styleMap[al.type]}padding:9px 12px;border-radius:8px;font-size:0.8rem;line-height:1.45;display:flex;gap:8px;align-items:flex-start;">
+                            <i class="fas ${al.icon}" style="color:${iconColor[al.type]};margin-top:2px;"></i>
+                            <span>${al.text}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // --- 3. MATRIZ DE CORRELAÇÃO PEDAGÓGICA ---
+            const corrGrid = document.getElementById('correlationInsightsGrid');
+            const computeCross = (groupPred, outcomeKey, outcomePred) => {
+                let g1Tot = 0, g1Pos = 0, g2Tot = 0, g2Pos = 0;
+                allAvaliacoes.forEach(a => {
+                    const outVal = a.respostas?.[outcomeKey];
+                    if (outVal === undefined || outVal === null || safeStr(outVal) === '') return;
+                    const inGroup1 = groupPred(a);
+                    const isPos = outcomePred(outVal);
+                    if (inGroup1 === true) { g1Tot++; if (isPos) g1Pos++; }
+                    else if (inGroup1 === false) { g2Tot++; if (isPos) g2Pos++; }
+                });
+                return {
+                    g1Tot, g1Pct: g1Tot > 0 ? Math.round((g1Pos / g1Tot) * 100) : null,
+                    g2Tot, g2Pct: g2Tot > 0 ? Math.round((g2Pos / g2Tot) * 100) : null
+                };
+            };
+
+            const cSegAprov = computeCross(
+                a => { const v = norm(a.respostas?.[keys.seguranca]); return v ? (v.includes('sempre') || v.includes('maioria')) : null; },
+                keys.aproveitamento,
+                v => norm(v).includes('excelente') || norm(v).includes('bom')
+            );
+            const cTempoCont = computeCross(
+                a => { const v = norm(a.respostas?.[keys.tempo]); return v ? (v.startsWith('sim') || (v.includes('suficiente') && !v.includes('nao'))) : null; },
+                keys.continuidade,
+                v => norm(v).includes('com certeza') || norm(v).includes('provavelmente') || norm(v).includes('dependendo')
+            );
+            const cDivEng = computeCross(
+                a => { const v = norm(a.respostas?.[keys.diversificacao]); return v ? (v.includes('sempre') || v.includes('maioria')) : null; },
+                keys.interesse,
+                v => norm(v).includes('sempre') || norm(v).includes('maioria')
+            );
+
+            const corrCards = [
+                {
+                    title: 'Segurança Docente → Aproveitamento',
+                    icon: 'fa-shield-halved',
+                    g1Label: 'Alta segurança (Sempre/Maioria)',
+                    g2Label: 'Menor segurança (Algumas vezes/Raramente)',
+                    metric: 'Aproveitamento Excelente/Bom',
+                    data: cSegAprov
+                },
+                {
+                    title: 'Tempo de Aula → Retenção 2027',
+                    icon: 'fa-hourglass-half',
+                    g1Label: 'Tempo suficiente (Sim)',
+                    g2Label: 'Tempo parcial/insuficiente',
+                    metric: 'Intenção de continuar em 2027',
+                    data: cTempoCont
+                },
+                {
+                    title: 'Diversificação → Engajamento',
+                    icon: 'fa-shuffle',
+                    g1Label: 'Diversifica estratégias (Sempre/Maioria)',
+                    g2Label: 'Diversifica menos',
+                    metric: 'Alto interesse dos alunos',
+                    data: cDivEng
+                }
+            ];
+
+            if (corrGrid) {
+                corrGrid.innerHTML = corrCards.map(c => {
+                    const p1 = c.data.g1Pct, p2 = c.data.g2Pct;
+                    const diffTxt = (p1 !== null && p2 !== null)
+                        ? `<span class="heat-pill ${p1 >= p2 ? 'excellent' : 'warn'}" style="min-width:auto;padding:2px 8px;font-size:0.7rem;">${p1 - p2 >= 0 ? '+' : ''}${p1 - p2} p.p.</span>`
+                        : '';
+                    return `
+                        <div style="background: var(--zebra-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                                <strong style="font-size:0.84rem;color:var(--text-color);"><i class="fas ${c.icon} text-primary"></i> ${c.title}</strong>
+                                ${diffTxt}
+                            </div>
+                            <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:8px;">Impacto sobre: <strong>${c.metric}</strong></div>
+                            <div style="font-size:0.78rem;margin-bottom:6px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${c.g1Label} (${c.data.g1Tot})</span><strong style="color:#059669;">${p1 !== null ? p1 + '%' : '-'}</strong></div>
+                                <div class="adherence-bar-bg"><div class="adherence-bar-fill" style="width:${p1 || 0}%;background:#10b981;"></div></div>
+                            </div>
+                            <div style="font-size:0.78rem;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${c.g2Label} (${c.data.g2Tot})</span><strong style="color:#d97706;">${p2 !== null ? p2 + '%' : '-'}</strong></div>
+                                <div class="adherence-bar-bg"><div class="adherence-bar-fill" style="width:${p2 || 0}%;background:#f59e0b;"></div></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // --- 4. TERMÔMETRO DE SENTIMENTO DAS RESPOSTAS ABERTAS ---
+            const POS_WORDS = ['excelente', 'otimo', 'otima', 'bom', 'boa', 'sucesso', 'avanco', 'avancos', 'evolucao', 'gratificante', 'maravilhoso', 'positivo', 'positiva', 'criatividade', 'autonomia', 'engajamento', 'interesse', 'participacao', 'aprendizado', 'aprendizagem', 'satisfatorio', 'alegria', 'crescimento', 'conquista', 'significativo', 'gostaram', 'adoraram', 'produtivo', 'enriquecedor'];
+            const NEG_WORDS = ['falta', 'faltou', 'insuficiente', 'problema', 'problemas', 'dificuldade', 'dificuldades', 'lento', 'lenta', 'cai', 'caindo', 'travando', 'trava', 'precario', 'curto', 'pouco tempo', 'sobrecarga', 'cansativo', 'quebrado', 'ruim', 'pessimo', 'nao funciona', 'desgaste', 'desanimador', 'falha', 'falhas', 'limitado', 'atraso', 'defasado'];
+
+            const scoreTextSentiment = (txt) => {
+                const n = norm(txt);
+                if (!n) return 0;
+                let s = 0;
+                POS_WORDS.forEach(w => { if (n.includes(w)) s += 1; });
+                NEG_WORDS.forEach(w => { if (n.includes(w)) s -= 1; });
+                return s;
+            };
+
+            const openKeys = [keys.dificuldadesPlan, 'q7', keys.desafios, 'q17', 'q21', keys.necessidades].filter(Boolean);
+            const sentTotals = { pos: 0, neu: 0, neg: 0 };
+            const sentBySchool = {};
+
+            allAvaliacoes.forEach(a => {
+                const sc = (a.escola || 'NÃO INFORMADA').toUpperCase().trim();
+                if (!sentBySchool[sc]) sentBySchool[sc] = { pos: 0, neu: 0, neg: 0, total: 0 };
+                const txt = openKeys.map(k => safeStr(a.respostas?.[k])).join(' ');
+                const score = scoreTextSentiment(txt);
+                sentBySchool[sc].total++;
+                if (score >= 1) { sentTotals.pos++; sentBySchool[sc].pos++; }
+                else if (score <= -1) { sentTotals.neg++; sentBySchool[sc].neg++; }
+                else { sentTotals.neu++; sentBySchool[sc].neu++; }
+            });
+
+            const sTot = sentTotals.pos + sentTotals.neu + sentTotals.neg || 1;
+            const sPosP = Math.round((sentTotals.pos / sTot) * 100);
+            const sNeuP = Math.round((sentTotals.neu / sTot) * 100);
+            const sNegP = Math.max(0, 100 - sPosP - sNeuP);
+
+            const sentOverall = document.getElementById('sentimentOverallBar');
+            if (sentOverall) {
+                sentOverall.innerHTML = `
+                    <div class="retention-bar-track" style="height: 15px;">
+                        <div style="width:${sPosP}%;background:#10b981;" title="Tom Positivo: ${sPosP}%"></div>
+                        <div style="width:${sNeuP}%;background:#64748b;" title="Tom Construtivo/Neutro: ${sNeuP}%"></div>
+                        <div style="width:${sNegP}%;background:#ef4444;" title="Tom Crítico/Alerta: ${sNegP}%"></div>
+                    </div>
+                    <div class="retention-legend" style="margin-bottom:0;">
+                        <span><i class="legend-dot" style="background:#10b981;"></i> Positivo (${sPosP}%)</span>
+                        <span><i class="legend-dot" style="background:#64748b;"></i> Construtivo/Neutro (${sNeuP}%)</span>
+                        <span><i class="legend-dot" style="background:#ef4444;"></i> Crítico/Sobrecarga (${sNegP}%)</span>
+                    </div>
+                `;
+            }
+
+            const sentList = document.getElementById('sentimentBySchoolList');
+            if (sentList) {
+                sentList.innerHTML = Object.keys(sentBySchool).sort().map(sc => {
+                    const st = sentBySchool[sc];
+                    const pP = Math.round((st.pos / (st.total || 1)) * 100);
+                    const nP = Math.round((st.neg / (st.total || 1)) * 100);
+                    const cP = Math.max(0, 100 - pP - nP);
+                    return `
+                        <div style="background:var(--zebra-bg);border:1px solid var(--border-color);border-radius:8px;padding:7px 10px;font-size:0.76rem;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                                <strong>${escapeHtml(sc)}</strong>
+                                <span style="color:var(--text-secondary);">Pos: <strong style="color:#059669;">${pP}%</strong> • Crít: <strong style="color:#dc2626;">${nP}%</strong></span>
+                            </div>
+                            <div class="retention-bar-track" style="height:7px;margin-bottom:0;">
+                                <div style="width:${pP}%;background:#10b981;"></div>
+                                <div style="width:${cP}%;background:#94a3b8;"></div>
+                                <div style="width:${nP}%;background:#ef4444;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // --- 5. MATRIZ IMPACTO × FREQUÊNCIA (QUADRANTE DE DECISÃO 2027) ---
+            const IMPACT_THEMES = [
+                { short: 'Equipamentos', terms: ['tablet', 'computador', 'chromebook', 'equipamento', 'aparelho', 'bateria', 'carregador', 'lousa', 'projetor'] },
+                { short: 'Internet/Wi-Fi', terms: ['internet', 'wi-fi', 'wifi', 'conexao', 'sinal', 'rede', 'cai', 'lenta'] },
+                { short: 'Tempo de Aula', terms: ['tempo', 'carga horaria', 'curto', 'pouco tempo', '50 min', 'corrido'] },
+                { short: 'Formação/Materiais', terms: ['formacao', 'curso', 'material', 'apostila', 'sequencia', 'orientacao', 'oficina', 'roteiro'] },
+                { short: 'Espaço/Laboratório', terms: ['laboratorio', 'sala de informatica', 'espaco', 'tomada', 'ambiente'] },
+                { short: 'Comportamento/Níveis', terms: ['comportamento', 'disciplina', 'foco', 'nivel', 'niveis', 'alfabetizacao', 'inclusao', 'agitacao'] },
+                { short: 'Manutenção/Suporte', terms: ['manutencao', 'suporte', 'tecnico', 'travando', 'quebrado', 'app', 'senha', 'bloqueio'] }
+            ];
+
+            const points = IMPACT_THEMES.map(th => {
+                let cited = 0, affected = 0;
+                allAvaliacoes.forEach(a => {
+                    const txt = norm([safeStr(a.respostas?.[keys.desafios]), safeStr(a.respostas?.[keys.dificuldadesPlan]), safeStr(a.respostas?.[keys.necessidades])].join(' '));
+                    if (th.terms.some(t => txt.includes(t))) {
+                        cited++;
+                        const aprovN = norm(a.respostas?.[keys.aproveitamento]);
+                        const contN = norm(a.respostas?.[keys.continuidade]);
+                        const lowAprov = aprovN && !(aprovN.includes('excelente') || aprovN.includes('bom'));
+                        const riskCont = contN && (contN.includes('nao') || contN.includes('duvida'));
+                        if (lowAprov || riskCont) affected++;
+                    }
+                });
+                const freq = totalDocs > 0 ? Math.round((cited / totalDocs) * 100) : 0;
+                const impact = cited > 0 ? Math.round((affected / cited) * 100) : 0;
+                let quad = 'Ajuste Pontual', color = '#64748b';
+                if (freq >= 25 && impact >= 25) { quad = 'Ação Imediata (Crítico)'; color = '#dc2626'; }
+                else if (freq >= 25) { quad = 'Planejar no Semestre'; color = '#f59e0b'; }
+                else if (impact >= 25) { quad = 'Monitorar de Perto'; color = '#383d7f'; }
+                return { label: th.short, x: freq, y: impact, r: Math.max(6, Math.min(18, 5 + cited)), cited, quad, color };
+            }).filter(p => p.cited > 0);
+
+            const ctxImp = document.getElementById('chartImpactMatrix')?.getContext('2d');
+            if (ctxImp && typeof Chart !== 'undefined') {
+                if (chartInstances.impactMatrix) chartInstances.impactMatrix.destroy();
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const txtColor = isDark ? '#e2e8f0' : '#334155';
+                const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+                chartInstances.impactMatrix = new Chart(ctxImp, {
+                    type: 'bubble',
+                    data: {
+                        datasets: points.map(p => ({
+                            label: p.label,
+                            data: [{ x: p.x, y: p.y, r: p.r }],
+                            backgroundColor: p.color + 'bb',
+                            borderColor: p.color,
+                            borderWidth: 2
+                        }))
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 10, font: { size: 10 } } },
+                            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: Frequência ${c.raw.x}% | Impacto ${c.raw.y}%` } }
+                        },
+                        scales: {
+                            x: { beginAtZero: true, max: 100, title: { display: true, text: 'Frequência na Rede (%)', color: txtColor, font: { size: 10.5 } }, ticks: { color: txtColor }, grid: { color: gridCol } },
+                            y: { beginAtZero: true, max: 100, title: { display: true, text: 'Impacto em Risco/Aproveit. (%)', color: txtColor, font: { size: 10.5 } }, ticks: { color: txtColor }, grid: { color: gridCol } }
+                        }
+                    }
+                });
+            }
+
+            const quadTags = document.getElementById('impactQuadrantTags');
+            if (quadTags) {
+                quadTags.innerHTML = points.sort((a, b) => (b.x + b.y) - (a.x + a.y)).map(p =>
+                    `<span style="padding:3px 9px;border-radius:999px;background:${p.color}1a;color:${p.color};border:1px solid ${p.color}44;font-weight:700;">${escapeHtml(p.label)}: ${p.quad}</span>`
+                ).join('');
+            }
+
+            // --- 6. SÍNTESE NARRATIVA AUTOMÁTICA (OFÍCIO / RELATÓRIO SME) ---
+            const narrativeEl = document.getElementById('narrativeSynthesisBox');
+            const stayPct = totRet > 0 ? Math.round(((retention.certeza + retention.provavelmente) / totRet) * 100) : 0;
+            const topB1 = topBottlenecks[0] ? `${topBottlenecks[0].label} (${Math.round((topBottlenecks[0].count / (totalDocs || 1)) * 100)}% dos respondentes)` : 'questões pontuais de rotina escolar';
+            const topB2 = topBottlenecks[1] ? ` e ${topBottlenecks[1].label} (${Math.round((topBottlenecks[1].count / (totalDocs || 1)) * 100)}%)` : '';
+            const comps = window._lastCompetencesRanking || [];
+            const topCompTxt = comps[0] ? ` destacando-se o avanço em "${comps[0].label}" (${comps[0].pct}%)` : '';
+
+            const narrativeText =
+                `A Avaliação Anual de Educação Digital e Midiática (EDM 2026) da Rede Municipal de Ensino de Batatais contabilizou ${totalDocs} participações válidas distribuídas em ${schoolsStats.length} unidades escolares, alcançando um Índice EDM Geral de ${edmScore}/100 e NPS de ${npsScore >= 0 ? '+' : ''}${npsScore} (${npsZone.label}).\n\n` +
+                `No eixo pedagógico, ${networkAvg.plan ?? '-'}% dos docentes avaliaram positivamente o planejamento anual, ${networkAvg.met ?? '-'}% aprovaram as metodologias aplicadas e ${networkAvg.aprov ?? '-'}% observaram aproveitamento positivo dos estudantes${topCompTxt}. A intenção de continuidade docente para o ano letivo de 2027 atingiu ${stayPct}% (${retention.certeza} com certeza e ${retention.provavelmente} provavelmente sim), enquanto ${retention.nao + retention.duvida} docentes sinalizaram dúvida ou não continuidade.\n\n` +
+                `Para o planejamento estratégico de 2027, a análise consolidada das respostas indica como prioridades imediatas: (1) ações voltadas a ${topB1}${topB2}; (2) organização de trilhas de formação continuada alinhadas às demandas práticas das escolas; e (3) acompanhamento individualizado das unidades com índices abaixo da média da rede.`;
+
+            window._lastNarrativeSynthesisText = narrativeText;
+            if (narrativeEl) narrativeEl.textContent = narrativeText;
+        };
+
+        window.copyNarrativeSynthesis = async () => {
+            const txt = window._lastNarrativeSynthesisText || document.getElementById('narrativeSynthesisBox')?.textContent || '';
+            if (!txt) return;
+            try {
+                await navigator.clipboard.writeText(txt);
+                alert('Síntese Narrativa copiada! Basta colar no Word, Google Docs ou ofício da Secretaria.');
+            } catch (e) {
+                prompt('Copie o texto abaixo:', txt);
             }
         };
 
