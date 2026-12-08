@@ -3037,15 +3037,20 @@
             } catch (e) {}
 
             // Renderiza cada seção de forma isolada para que um erro em gráficos nunca apague a tabela
+            try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
+            try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState(); } catch (e) {}
             try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
             try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
             try { if (typeof window.loadGoldQuotes === 'function') await window.loadGoldQuotes(); } catch (e) {}
             try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
+            try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState({ onlySelects: true }); } catch (e) {}
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
             try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
             try { if (typeof renderAdvancedAnalyticsTab === 'function') renderAdvancedAnalyticsTab(); } catch (e) { console.error("Erro em renderAdvancedAnalyticsTab:", e); }
+            try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState({ onlyRadar: true }); } catch (e) {}
             try { if (typeof renderAdherenceManagementTab === 'function') renderAdherenceManagementTab(false); } catch (e) { console.error("Erro em renderAdherenceManagementTab:", e); }
+            try { if (typeof window.restoreSavedAdminTab === 'function') window.restoreSavedAdminTab(); } catch (e) {}
 
             // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
             try {
@@ -3549,6 +3554,7 @@
             });
 
             renderTable(sortEvaluationsList(filtered, sortMode));
+            if (typeof window.saveAdminSessionState === 'function') window.saveAdminSessionState();
         };
 
         // Abrir Detalhes da Avaliação
@@ -5332,6 +5338,9 @@
             }
             if (typeof window.updateStickyQualitativeBar === 'function') {
                 window.updateStickyQualitativeBar();
+            }
+            if (typeof window.saveAdminSessionState === 'function') {
+                window.saveAdminSessionState({ activeTab: tabName });
             }
         };
 
@@ -7589,6 +7598,9 @@
             if (typeof window.updateStickyQualitativeBar === 'function') {
                 window.updateStickyQualitativeBar();
             }
+            if (typeof window.saveAdminSessionState === 'function') {
+                window.saveAdminSessionState();
+            }
 
             // Montar Nuvem de Tags Inteligentes
             if (keywordsWrap) {
@@ -8903,42 +8915,6 @@
         // Backup Completo do Sistema em JSON (Professores + Avaliações + Configurações)
         window.downloadFullSystemBackup = async () => {
             try {
-                const profs = await loadRegisteredProfessoresForAdherence();
-                let configGeral = null;
-                let configQuestoes = null;
-                try {
-                    const snapGeral = await getDoc(doc(db, 'configuracoes', 'geral'));
-                    if (snapGeral.exists()) configGeral = snapGeral.data();
-                } catch (e) {}
-                try {
-                    const snapQ = await getDoc(doc(db, 'configuracoes', 'questoes_avaliacao_2026'));
-                    if (snapQ.exists()) configQuestoes = snapQ.data();
-                } catch (e) {}
-
-                const snapshot = {
-                    exportedAt: new Date().toISOString(),
-                    sistema: 'EDM - Educação Digital e Midiática',
-                    totais: {
-                        professores: profs.length,
-                        avaliacoes_2026: allAvaliacoes.length
-                    },
-                    professores: profs,
-                    avaliacoes_2026: allAvaliacoes,
-                    configuracoes: {
-                        geral: configGeral,
-                        questoes_avaliacao_2026: configQuestoes
-                    }
-                };
-
-                const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `backup_edm_completo_${new Date().toISOString().slice(0, 10)}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
             } catch (err) {
                 console.error('Erro ao gerar backup completo:', err);
                 alert('Erro ao gerar backup JSON: ' + (err.message || err));
@@ -9660,6 +9636,117 @@
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') window.toggleQualitativePicker(true);
+            });
+        })();
+
+        // Memória de Aba & Filtros na Sessão (persiste ao recarregar com F5)
+        (function initAdminSessionMemory() {
+            const STORAGE_KEY = 'edm_admin_ui_state_v1';
+            window._restoringSessionState = false;
+            window._sessionTabRestoredOnce = false;
+
+            const readState = () => {
+                try {
+                    const raw = sessionStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch (e) {
+                    return {};
+                }
+            };
+
+            const setSelectIfValid = (id, val) => {
+                if (val === undefined || val === null) return false;
+                const el = document.getElementById(id);
+                if (!el) return false;
+                const exists = [...el.options].some(o => o.value === val);
+                if (exists && el.value !== val) {
+                    el.value = val;
+                    return true;
+                }
+                return false;
+            };
+
+            window.saveAdminSessionState = (overrides = {}) => {
+                if (window._restoringSessionState) return;
+                const prev = readState();
+                const activePane = document.querySelector('.admin-tab-pane.active');
+                const detectedTab = activePane ? activePane.id.replace('pane-', '') : (prev.activeTab || 'tabela');
+                const next = {
+                    ...prev,
+                    activeTab: overrides.activeTab || detectedTab,
+                    schoolFilter: document.getElementById('schoolFilter')?.value ?? prev.schoolFilter ?? '',
+                    sortTableBy: document.getElementById('sortTableBy')?.value ?? prev.sortTableBy ?? 'data_desc',
+                    selectQualitativeQ: document.getElementById('selectQualitativeQ')?.value || prev.selectQualitativeQ || '',
+                    filterQualitativeSchool: document.getElementById('filterQualitativeSchool')?.value ?? prev.filterQualitativeSchool ?? '',
+                    filterQualitativeAno: document.getElementById('filterQualitativeAno')?.value ?? prev.filterQualitativeAno ?? '',
+                    filterQualitativePeriodo: document.getElementById('filterQualitativePeriodo')?.value ?? prev.filterQualitativePeriodo ?? '',
+                    sortQualitativeBy: document.getElementById('sortQualitativeBy')?.value ?? prev.sortQualitativeBy ?? 'data_desc',
+                    goldQuotesOnly: Boolean(window._goldQuotesOnly),
+                    radarSchoolSelect: document.getElementById('radarSchoolSelect')?.value ?? prev.radarSchoolSelect ?? '',
+                    radarSchoolSelectB: document.getElementById('radarSchoolSelectB')?.value ?? prev.radarSchoolSelectB ?? ''
+                };
+                try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (e) {}
+            };
+
+            window.restoreAdminSessionState = (opts = {}) => {
+                const st = readState();
+                if (!st || Object.keys(st).length === 0) return;
+                window._restoringSessionState = true;
+                try {
+                    if (opts.onlyRadar) {
+                        const changedA = setSelectIfValid('radarSchoolSelect', st.radarSchoolSelect);
+                        const changedB = setSelectIfValid('radarSchoolSelectB', st.radarSchoolSelectB);
+                        if ((changedA || changedB) && typeof window.renderPedagogicalRadar === 'function') {
+                            window.renderPedagogicalRadar();
+                        }
+                        return;
+                    }
+                    if (!opts.onlySelects) {
+                        setSelectIfValid('schoolFilter', st.schoolFilter);
+                        setSelectIfValid('sortTableBy', st.sortTableBy);
+                        setSelectIfValid('filterQualitativeSchool', st.filterQualitativeSchool);
+                        setSelectIfValid('filterQualitativeAno', st.filterQualitativeAno);
+                        setSelectIfValid('filterQualitativePeriodo', st.filterQualitativePeriodo);
+                        setSelectIfValid('sortQualitativeBy', st.sortQualitativeBy);
+                        if (typeof st.goldQuotesOnly === 'boolean' && st.goldQuotesOnly !== Boolean(window._goldQuotesOnly)) {
+                            window._goldQuotesOnly = st.goldQuotesOnly;
+                            const btn = document.getElementById('btnFilterGoldQuotes');
+                            if (btn) {
+                                btn.style.background = window._goldQuotesOnly ? 'rgba(245, 158, 11, 0.18)' : '';
+                                btn.style.borderColor = window._goldQuotesOnly ? '#f59e0b' : '';
+                                btn.style.color = window._goldQuotesOnly ? '#b45309' : '';
+                            }
+                        }
+                    }
+                    if (st.selectQualitativeQ) {
+                        setSelectIfValid('selectQualitativeQ', st.selectQualitativeQ);
+                        if (typeof window.syncQualitativePickerUI === 'function') {
+                            window.syncQualitativePickerUI('');
+                        }
+                    }
+                } finally {
+                    window._restoringSessionState = false;
+                }
+            };
+
+            window.restoreSavedAdminTab = () => {
+                if (window._sessionTabRestoredOnce) return;
+                window._sessionTabRestoredOnce = true;
+                if (window.location.hash === '#questoes') return;
+                const st = readState();
+                const tab = st.activeTab;
+                if (!tab || tab === 'tabela') return;
+                if (tab === 'questoes' && typeof window.isAdminRole === 'function' && !window.isAdminRole()) return;
+                if (typeof window.switchAdminTab === 'function') {
+                    window._restoringSessionState = true;
+                    try { window.switchAdminTab(tab); } finally { window._restoringSessionState = false; }
+                }
+            };
+
+            // Salva também ao alterar os seletores do Radar
+            ['radarSchoolSelect', 'radarSchoolSelectB'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', () => window.saveAdminSessionState());
             });
         })();
     </script>
