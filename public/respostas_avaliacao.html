@@ -5324,6 +5324,9 @@
             } else if (tabName === 'questoes') {
                 renderQuestionsManagementUI();
             }
+            if (typeof window.updateStickyQualitativeBar === 'function') {
+                window.updateStickyQualitativeBar();
+            }
         };
 
         // =========================================================================
@@ -7473,6 +7476,9 @@
             const qualSortMode = document.getElementById('sortQualitativeBy')?.value || 'data_desc';
             const sortedList = sortEvaluationsList(list, qualSortMode);
             window._lastQualitativeFiltered = sortedList;
+            if (typeof window.updateStickyQualitativeBar === 'function') {
+                window.updateStickyQualitativeBar();
+            }
 
             // Montar Nuvem de Tags Inteligentes
             if (keywordsWrap) {
@@ -9171,6 +9177,179 @@
             <div id="schoolAdherenceModalBody"></div>
         </div>
     </div>
+    <!-- Barra Fixa da Questão Dissertativa em Leitura (aparece automaticamente ao rolar) -->
+    <style>
+        .sticky-qual-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1250;
+            background: var(--card-bg, #ffffff);
+            border-bottom: 2px solid var(--primary-color, #383d7f);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+            transform: translateY(-115%);
+            transition: transform 0.22s ease;
+            pointer-events: none;
+        }
+        .sticky-qual-bar.visible {
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .sticky-qual-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 9px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .sticky-qual-question-wrap {
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .sticky-qual-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-color, #383d7f);
+        }
+        .sticky-qual-meta-pill {
+            background: rgba(56, 61, 127, 0.1);
+            color: var(--primary-color, #383d7f);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .sticky-qual-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-color, #0f172a);
+            line-height: 1.28;
+        }
+        .sticky-qual-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        @media (max-width: 640px) {
+            .sticky-qual-inner { padding: 8px 12px; gap: 8px; }
+            .sticky-qual-title { font-size: 0.84rem; }
+        }
+        @media print { .sticky-qual-bar { display: none !important; } }
+    </style>
+    <div id="stickyQualitativeBar" class="sticky-qual-bar" role="region" aria-label="Questão dissertativa em leitura">
+        <div class="sticky-qual-inner">
+            <div class="sticky-qual-question-wrap">
+                <div class="sticky-qual-eyebrow">
+                    <span><i class="fas fa-comments"></i> Questão em Leitura</span>
+                    <span id="stickyQualCountPill" class="sticky-qual-meta-pill">0 respostas</span>
+                    <span id="stickyQualFiltersPill" class="sticky-qual-meta-pill" style="display: none;"></span>
+                </div>
+                <div id="stickyQualTitle" class="sticky-qual-title">—</div>
+            </div>
+            <div class="sticky-qual-actions">
+                <button type="button" id="btnStickyQualPrev" class="btn btn-secondary btn-sm" onclick="stepQualitativeQuestion(-1)" title="Questão dissertativa anterior" style="padding: 5px 9px; font-size: 0.76rem;">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </button>
+                <button type="button" id="btnStickyQualNext" class="btn btn-secondary btn-sm" onclick="stepQualitativeQuestion(1)" title="Próxima questão dissertativa" style="padding: 5px 9px; font-size: 0.76rem;">
+                    Próxima <i class="fas fa-chevron-right"></i>
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="scrollToQualitativeTop()" title="Voltar para os filtros e busca" style="padding: 5px 10px; font-size: 0.76rem;">
+                    <i class="fas fa-arrow-up"></i> Filtros
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function initStickyQualitativeHeader() {
+            window.updateStickyQualitativeBar = () => {
+                const bar = document.getElementById('stickyQualitativeBar');
+                const pane = document.getElementById('pane-qualitativo');
+                const sel = document.getElementById('selectQualitativeQ');
+                if (!bar || !pane || !sel) return;
+
+                const isActive = pane.classList.contains('active');
+                const controls = pane.querySelector('.qualitative-controls');
+                const scrolledPast = controls ? (controls.getBoundingClientRect().bottom < 12) : false;
+
+                bar.classList.toggle('visible', isActive && scrolledPast);
+
+                const titleEl = document.getElementById('stickyQualTitle');
+                const countEl = document.getElementById('stickyQualCountPill');
+                const filtersEl = document.getElementById('stickyQualFiltersPill');
+                const prevBtn = document.getElementById('btnStickyQualPrev');
+                const nextBtn = document.getElementById('btnStickyQualNext');
+
+                const selectedOpt = sel.selectedOptions && sel.selectedOptions[0];
+                if (titleEl) titleEl.textContent = selectedOpt ? selectedOpt.textContent : 'Questão Dissertativa';
+
+                const total = Array.isArray(window._lastQualitativeFiltered) ? window._lastQualitativeFiltered.length : 0;
+                if (countEl) countEl.textContent = `${total} resposta${total === 1 ? '' : 's'}`;
+
+                if (filtersEl) {
+                    const parts = [];
+                    const sc = document.getElementById('filterQualitativeSchool')?.value;
+                    const an = document.getElementById('filterQualitativeAno')?.value;
+                    const pe = document.getElementById('filterQualitativePeriodo')?.value;
+                    if (sc) parts.push(sc);
+                    if (an) parts.push(an);
+                    if (pe) parts.push(pe);
+                    if (window._goldQuotesOnly) parts.push('★ Citações de Ouro');
+                    if (parts.length > 0) {
+                        filtersEl.textContent = parts.join(' • ');
+                        filtersEl.style.display = 'inline-block';
+                    } else {
+                        filtersEl.style.display = 'none';
+                    }
+                }
+
+                if (prevBtn) prevBtn.disabled = sel.selectedIndex <= 0;
+                if (nextBtn) nextBtn.disabled = sel.selectedIndex >= (sel.options.length - 1);
+            };
+
+            window.stepQualitativeQuestion = (delta) => {
+                const sel = document.getElementById('selectQualitativeQ');
+                if (!sel) return;
+                const nextIdx = sel.selectedIndex + delta;
+                if (nextIdx < 0 || nextIdx >= sel.options.length) return;
+                sel.selectedIndex = nextIdx;
+                if (typeof window.renderQualitativeAnswers === 'function') {
+                    window.renderQualitativeAnswers();
+                }
+                const listEl = document.getElementById('qualitativeAnswersContainer');
+                if (listEl) {
+                    const top = listEl.getBoundingClientRect().top + window.scrollY - 82;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                }
+            };
+
+            window.scrollToQualitativeTop = () => {
+                const pane = document.getElementById('pane-qualitativo');
+                if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                else window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            window.addEventListener('scroll', () => {
+                if (typeof window.updateStickyQualitativeBar === 'function') {
+                    window.updateStickyQualitativeBar();
+                }
+            }, { passive: true });
+        })();
+    </script>
 </body>
 </html>
 
