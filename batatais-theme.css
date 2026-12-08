@@ -141,6 +141,87 @@ h1, h2, h3, .eval-block-title, .header-brand h1 {
     text-decoration: underline;
 }
 
+.batatais-strip-logo {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+    margin-right: 4px;
+    filter: brightness(1.08);
+}
+
+.batatais-a11y-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.batatais-a11y-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.18s ease, transform 0.12s ease;
+}
+
+.batatais-a11y-btn:hover,
+.batatais-a11y-btn[aria-pressed="true"] {
+    background: #ffffff;
+    color: #383d7f;
+}
+
+/* Modo Alto Contraste Oficial (Acessibilidade e-MAG / batatais.sp.gov.br) */
+body.batatais-high-contrast,
+body.batatais-high-contrast .container,
+body.batatais-high-contrast .answers-container,
+body.batatais-high-contrast .eval-container,
+body.batatais-high-contrast .header-section,
+body.batatais-high-contrast .kpi-card,
+body.batatais-high-contrast .chart-card,
+body.batatais-high-contrast .strategic-section-card,
+body.batatais-high-contrast .eval-block,
+body.batatais-high-contrast .ident-card,
+body.batatais-high-contrast .table-wrap,
+body.batatais-high-contrast .admin-auth-card,
+body.batatais-high-contrast .modal-details-card {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffea00 !important;
+}
+
+body.batatais-high-contrast h1,
+body.batatais-high-contrast h2,
+body.batatais-high-contrast h3,
+body.batatais-high-contrast h4,
+body.batatais-high-contrast a,
+body.batatais-high-contrast .text-primary {
+    color: #ffea00 !important;
+}
+
+body.batatais-high-contrast input,
+body.batatais-high-contrast select,
+body.batatais-high-contrast textarea {
+    background: #111111 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffea00 !important;
+}
+
+body.batatais-high-contrast .btn-primary,
+body.batatais-high-contrast .admin-tab-btn.active {
+    background: #ffea00 !important;
+    color: #000000 !important;
+    border-color: #ffea00 !important;
+}
+
 /* Ajuste de espaçamento do body quando a faixa superior está presente */
 body.has-batatais-strip {
     padding-top: 0 !important;
