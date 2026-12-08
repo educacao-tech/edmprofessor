@@ -2087,6 +2087,22 @@
                             <option value="OUTRA">OUTRA</option>
                         </select>
                     </div>
+                    <div style="min-width: 195px;">
+                        <label for="sortQualitativeBy" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Ordenar Respostas por:</label>
+                        <select id="sortQualitativeBy" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
+                            <option value="data_desc">Mais Recentes</option>
+                            <option value="data_asc">Mais Antigas</option>
+                            <option value="professor_asc">Professor(a) (A → Z)</option>
+                            <option value="professor_desc">Professor(a) (Z → A)</option>
+                            <option value="escola_asc">Escola (A → Z)</option>
+                            <option value="escola_desc">Escola (Z → A)</option>
+                            <option value="ano_asc">Ano / Série (1º → 9º)</option>
+                            <option value="ano_desc">Ano / Série (9º → 1º)</option>
+                            <option value="periodo_asc">Período (Manhã → Integral)</option>
+                            <option value="periodo_desc">Período (Integral → Manhã)</option>
+                            <option value="tamanho_desc">Mais Detalhadas</option>
+                        </select>
+                    </div>
                     <div style="flex: 1; min-width: 220px;">
                         <label for="searchQualitativeText" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Buscar termos nas respostas:</label>
                         <div class="search-box">
@@ -2121,6 +2137,19 @@
                         <option value="PADRE BENITO">PADRE BENITO</option>
                         <option value="OUTRA">OUTRA</option>
                     </select>
+                    <select id="sortTableBy" class="school-filter-select" onchange="filterTable()" title="Ordenar avaliações">
+                        <option value="data_desc">Ordenar: Mais Recentes</option>
+                        <option value="data_asc">Ordenar: Mais Antigas</option>
+                        <option value="professor_asc">Ordenar: Professor(a) (A → Z)</option>
+                        <option value="professor_desc">Ordenar: Professor(a) (Z → A)</option>
+                        <option value="escola_asc">Ordenar: Escola (A → Z)</option>
+                        <option value="escola_desc">Ordenar: Escola (Z → A)</option>
+                        <option value="ano_asc">Ordenar: Ano / Série (1º → 9º)</option>
+                        <option value="ano_desc">Ordenar: Ano / Série (9º → 1º)</option>
+                        <option value="periodo_asc">Ordenar: Período (Manhã → Integral)</option>
+                        <option value="periodo_desc">Ordenar: Período (Integral → Manhã)</option>
+                        <option value="protocolo_asc">Ordenar: Protocolo (A → Z)</option>
+                    </select>
                 </div>
 
                 <!-- Tabela -->
@@ -2128,11 +2157,11 @@
                     <table class="answers-table" id="answersTable">
                         <thead>
                             <tr>
-                                <th>Protocolo</th>
-                                <th>Data / Horário</th>
-                                <th>Professor(a)</th>
-                                <th>Escola</th>
-                                <th>Turmas</th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleTableColumnSort('protocolo')" title="Clique para ordenar por Protocolo">Protocolo <i class="fas fa-sort" style="opacity: 0.45; font-size: 0.72rem;"></i></th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleTableColumnSort('data')" title="Clique para ordenar por Data/Horário">Data / Horário <i class="fas fa-sort" style="opacity: 0.45; font-size: 0.72rem;"></i></th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleTableColumnSort('professor')" title="Clique para ordenar por Professor(a)">Professor(a) <i class="fas fa-sort" style="opacity: 0.45; font-size: 0.72rem;"></i></th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleTableColumnSort('escola')" title="Clique para ordenar por Escola">Escola <i class="fas fa-sort" style="opacity: 0.45; font-size: 0.72rem;"></i></th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleTableColumnSort('ano')" title="Clique para ordenar por Ano / Turmas">Turmas <i class="fas fa-sort" style="opacity: 0.45; font-size: 0.72rem;"></i></th>
                                 <th>Situação</th>
                                 <th style="text-align: center;">Ações</th>
                             </tr>
@@ -2952,7 +2981,7 @@
 
             // Renderiza cada seção de forma isolada para que um erro em gráficos nunca apague a tabela
             try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
-            try { renderTable(allAvaliacoes); } catch (e) { console.error("Erro em renderTable:", e); }
+            try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
             try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
@@ -3245,9 +3274,134 @@
             }
         };
 
+        // Helper compartilhado de ordenação (Tabela Geral + Respostas Qualitativas)
+        function extractAnoSortInfo(item) {
+            const raw = String(item?.ano || item?.turmas || '').toUpperCase().trim();
+            const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const orderMap = [
+                { re: /EDUCACAO\s*INFANTIL|INFANTIL|PRE/, rank: 0, label: 'EDUCAÇÃO INFANTIL' },
+                { re: /1[º°O]?\s*AO\s*5[º°O]?\s*ANO/, rank: 10, label: '1º AO 5º ANO' },
+                { re: /6[º°O]?\s*AO\s*9[º°O]?\s*ANO/, rank: 11, label: '6º AO 9º ANO' },
+                { re: /\b1[º°O]?\s*ANO\b/, rank: 1, label: '1º ANO' },
+                { re: /\b2[º°O]?\s*ANO\b/, rank: 2, label: '2º ANO' },
+                { re: /\b3[º°O]?\s*ANO\b/, rank: 3, label: '3º ANO' },
+                { re: /\b4[º°O]?\s*ANO\b/, rank: 4, label: '4º ANO' },
+                { re: /\b5[º°O]?\s*ANO\b/, rank: 5, label: '5º ANO' },
+                { re: /\b6[º°O]?\s*ANO\b/, rank: 6, label: '6º ANO' },
+                { re: /\b7[º°O]?\s*ANO\b/, rank: 7, label: '7º ANO' },
+                { re: /\b8[º°O]?\s*ANO\b/, rank: 8, label: '8º ANO' },
+                { re: /\b9[º°O]?\s*ANO\b/, rank: 9, label: '9º ANO' },
+                { re: /\bEJA\b/, rank: 12, label: 'EJA' }
+            ];
+            for (const entry of orderMap) {
+                if (entry.re.test(norm)) return { rank: entry.rank, label: entry.label };
+            }
+            const digitMatch = norm.match(/\b([1-9])[º°O]?\b/);
+            if (digitMatch) {
+                const n = parseInt(digitMatch[1], 10);
+                return { rank: n, label: `${n}º ANO` };
+            }
+            return { rank: 99, label: raw || 'NÃO INFORMADO' };
+        }
+
+        function extractPeriodoSortInfo(item) {
+            const raw = String(item?.periodo || item?.turmas || '').toUpperCase().trim();
+            const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (norm.includes('MANHA') || norm.includes('MATUTINO')) return { rank: 1, label: 'MANHÃ' };
+            if (norm.includes('TARDE') || norm.includes('VESPERTINO')) return { rank: 2, label: 'TARDE' };
+            if (norm.includes('INTEGRAL')) return { rank: 3, label: 'INTEGRAL' };
+            if (norm.includes('NOITE') || norm.includes('NOTURNO')) return { rank: 4, label: 'NOTURNO' };
+            return { rank: 99, label: 'NÃO INFORMADO' };
+        }
+
+        function getEvalTimestamp(item) {
+            const v = item?.createdAt;
+            if (!v) return 0;
+            if (typeof v === 'number') return v;
+            if (typeof v === 'object' && typeof v.seconds === 'number') return v.seconds * 1000;
+            const t = Date.parse(v);
+            return Number.isNaN(t) ? 0 : t;
+        }
+
+        function sortEvaluationsList(items, sortMode) {
+            const mode = sortMode || 'data_desc';
+            const cmpStr = (a, b) => String(a || '').localeCompare(String(b || ''), 'pt-BR', { sensitivity: 'base', numeric: true });
+            const tieBreak = (a, b) => cmpStr(a.professor, b.professor) || cmpStr(a.escola, b.escola);
+
+            return [...items].sort((a, b) => {
+                switch (mode) {
+                    case 'data_asc':
+                        return (getEvalTimestamp(a) - getEvalTimestamp(b)) || tieBreak(a, b);
+                    case 'data_desc':
+                        return (getEvalTimestamp(b) - getEvalTimestamp(a)) || tieBreak(a, b);
+                    case 'professor_asc':
+                        return cmpStr(a.professor, b.professor) || cmpStr(a.escola, b.escola);
+                    case 'professor_desc':
+                        return cmpStr(b.professor, a.professor) || cmpStr(a.escola, b.escola);
+                    case 'escola_asc':
+                        return cmpStr(a.escola, b.escola) || cmpStr(a.professor, b.professor);
+                    case 'escola_desc':
+                        return cmpStr(b.escola, a.escola) || cmpStr(a.professor, b.professor);
+                    case 'ano_asc': {
+                        const aa = extractAnoSortInfo(a), bb = extractAnoSortInfo(b);
+                        if (aa.rank !== bb.rank) return aa.rank - bb.rank;
+                        return cmpStr(aa.label, bb.label) || tieBreak(a, b);
+                    }
+                    case 'ano_desc': {
+                        const aa = extractAnoSortInfo(a), bb = extractAnoSortInfo(b);
+                        if (aa.rank === 99 && bb.rank !== 99) return 1;
+                        if (bb.rank === 99 && aa.rank !== 99) return -1;
+                        if (aa.rank !== bb.rank) return bb.rank - aa.rank;
+                        return cmpStr(bb.label, aa.label) || tieBreak(a, b);
+                    }
+                    case 'periodo_asc': {
+                        const pa = extractPeriodoSortInfo(a), pb = extractPeriodoSortInfo(b);
+                        if (pa.rank !== pb.rank) return pa.rank - pb.rank;
+                        return tieBreak(a, b);
+                    }
+                    case 'periodo_desc': {
+                        const pa = extractPeriodoSortInfo(a), pb = extractPeriodoSortInfo(b);
+                        if (pa.rank === 99 && pb.rank !== 99) return 1;
+                        if (pb.rank === 99 && pa.rank !== 99) return -1;
+                        if (pa.rank !== pb.rank) return pb.rank - pa.rank;
+                        return tieBreak(a, b);
+                    }
+                    case 'protocolo_asc':
+                        return cmpStr(a.protocolo, b.protocolo) || tieBreak(a, b);
+                    case 'protocolo_desc':
+                        return cmpStr(b.protocolo, a.protocolo) || tieBreak(a, b);
+                    case 'tamanho_desc':
+                        return ((b.texto || '').length - (a.texto || '').length) || tieBreak(a, b);
+                    default:
+                        return (getEvalTimestamp(b) - getEvalTimestamp(a)) || tieBreak(a, b);
+                }
+            });
+        }
+
+        window.toggleTableColumnSort = (field) => {
+            const sel = document.getElementById('sortTableBy');
+            if (!sel) return;
+            const cur = sel.value || 'data_desc';
+            const ascVal = `${field}_asc`;
+            const descVal = `${field}_desc`;
+            let next = ascVal;
+            if (field === 'data') {
+                next = (cur === 'data_desc') ? 'data_asc' : 'data_desc';
+            } else if (field === 'protocolo') {
+                next = (cur === 'protocolo_asc') ? 'data_desc' : 'protocolo_asc';
+            } else {
+                next = (cur === ascVal) ? descVal : ascVal;
+            }
+            if ([...sel.options].some(o => o.value === next)) {
+                sel.value = next;
+            }
+            filterTable();
+        };
+
         window.filterTable = () => {
             const search = document.getElementById('searchInput').value.toLowerCase().trim();
             const school = document.getElementById('schoolFilter').value.toUpperCase().trim();
+            const sortMode = document.getElementById('sortTableBy')?.value || 'data_desc';
 
             const filtered = allAvaliacoes.filter(item => {
                 const matchSearch = !search || 
@@ -3260,7 +3414,7 @@
                 return matchSearch && matchSchool;
             });
 
-            renderTable(filtered);
+            renderTable(sortEvaluationsList(filtered, sortMode));
         };
 
         // Abrir Detalhes da Avaliação
@@ -6963,11 +7117,14 @@
                         wordFrequency[w] = (wordFrequency[w] || 0) + 1;
                     });
 
-                    if (!searchText || cleanAnswer.toLowerCase().includes(searchText) || (item.professor || '').toLowerCase().includes(searchText) || (item.escola || '').toLowerCase().includes(searchText)) {
+                    if (!searchText || cleanAnswer.toLowerCase().includes(searchText) || (item.professor || '').toLowerCase().includes(searchText) || (item.escola || '').toLowerCase().includes(searchText) || (item.turmas || '').toLowerCase().includes(searchText)) {
                         list.push({
                             professor: item.professor || 'Docente',
                             escola: item.escola || 'Escola não informada',
                             turmas: item.turmas || '',
+                            ano: item.ano || '',
+                            periodo: item.periodo || '',
+                            createdAt: item.createdAt || '',
                             data: item.createdAt ? new Date(item.createdAt).toLocaleDateString('pt-BR') : '',
                             protocolo: item.protocolo || '',
                             texto: cleanAnswer
@@ -6975,6 +7132,10 @@
                     }
                 }
             });
+
+            // Ordenar respostas qualitativas conforme critério selecionado
+            const qualSortMode = document.getElementById('sortQualitativeBy')?.value || 'data_desc';
+            const sortedList = sortEvaluationsList(list, qualSortMode);
 
             // Montar Nuvem de Tags Inteligentes
             if (keywordsWrap) {
@@ -6999,16 +7160,18 @@
                 }
             }
 
-            if (list.length === 0) {
+            if (sortedList.length === 0) {
                 container.innerHTML = `<div style="text-align: center; padding: 36px; color: var(--text-secondary); background: var(--card-bg); border-radius: 12px; border: 1px dashed var(--border-color);"><i class="fas fa-comment-slash" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>Nenhuma resposta encontrada para esta questão com os filtros selecionados.</div>`;
                 return;
             }
 
+            const qualSortLabel = document.getElementById('sortQualitativeBy')?.selectedOptions?.[0]?.textContent || 'Mais Recentes';
             container.innerHTML = `
-                <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">
-                    <i class="fas fa-check-circle text-primary"></i> ${list.length} resposta(s) encontrada(s):
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">
+                    <span><i class="fas fa-check-circle text-primary"></i> ${sortedList.length} resposta(s) encontrada(s)</span>
+                    <span style="font-size: 0.76rem; font-weight: 600; opacity: 0.85;"><i class="fas fa-arrow-down-short-wide"></i> Ordenado por: ${escapeHtml(qualSortLabel)}</span>
                 </div>
-                ${list.map(item => `
+                ${sortedList.map(item => `
                     <div class="qualitative-card">
                         <div class="qualitative-card-meta">
                             <div>

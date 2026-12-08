@@ -2981,7 +2981,7 @@
 
             // Renderiza cada seção de forma isolada para que um erro em gráficos nunca apague a tabela
             try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
-            try { renderTable(allAvaliacoes); } catch (e) { console.error("Erro em renderTable:", e); }
+            try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
             try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
