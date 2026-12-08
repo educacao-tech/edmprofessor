@@ -1,0 +1,298 @@
+/* ==========================================================================
+   PADRÃO VISUAL OFICIAL — PREFEITURA DA ESTÂNCIA TURÍSTICA DE BATATAIS
+   Baseado na identidade de https://www.batatais.sp.gov.br/
+   - Cor Primária Institucional: #383d7f (Índigo Batatais)
+   - Cor Secundária / Títulos:   #012c3d (Azul Petróleo Escuro)
+   - Cor de Destaque / Hover:    #4169ba / #1f74c4
+   - Tipografia Oficial:         Montserrat (Títulos/Botões) + Lato (Corpo)
+   ========================================================================== */
+
+:root {
+    --cor_primaria-fundo: #383d7f;
+    --cor_primaria-hover: #2b3066;
+    --cor_primaria-clara: #4169ba;
+    --cor_primaria-fonte: #ffffff;
+    --cor_titulo-oficial: #012c3d;
+    --cor_acao-azul: #1f74c4;
+
+    /* Sobrescreve variáveis base do EDM Professor com a paleta de Batatais */
+    --primary-color: #383d7f;
+    --primary-hover: #2b3066;
+    --accent-color: #4169ba;
+    --bg-color: #f2f4f6;
+    --card-bg: #ffffff;
+    --surface-bg: #f8f9fb;
+    --zebra-bg: #f6f8fb;
+    --border-color: #dce1ea;
+    --text-color: #353535;
+    --text-secondary: #5e6673;
+}
+
+[data-theme="dark"] {
+    --cor_primaria-fundo: #2c316b;
+    --cor_primaria-hover: #383d7f;
+    --cor_primaria-clara: #6f7be0;
+    --cor_titulo-oficial: #e8ecf8;
+
+    --primary-color: #6f7be0;
+    --primary-hover: #838ef0;
+    --accent-color: #5b8def;
+    --bg-color: #101326;
+    --card-bg: #181c36;
+    --surface-bg: #1e2342;
+    --zebra-bg: #1c213d;
+    --border-color: #2d345c;
+    --text-color: #eef2ff;
+    --text-secondary: #a5b0cf;
+}
+
+/* Tipografia Oficial: Lato para leitura + Montserrat para títulos e controles */
+body {
+    font-family: 'Lato', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.header-brand h1,
+.eval-header h1,
+.eval-block-title,
+.admin-tab-btn,
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-submit-eval,
+.btn-start-questions,
+.stepper-step,
+.kpi-data h3,
+.answers-table th,
+.heatmap-table th {
+    font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif !important;
+}
+
+h1, h2, h3, .eval-block-title, .header-brand h1 {
+    color: var(--cor_titulo-oficial);
+}
+
+/* ==========================================================================
+   FAIXA SUPERIOR INSTITUCIONAL (espelho de .header-info de batatais.sp.gov.br)
+   ========================================================================== */
+.batatais-top-strip {
+    background: linear-gradient(90deg, #2e336e 0%, #383d7f 55%, #4169ba 100%);
+    color: #ffffff;
+    min-height: 40px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 16px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 8px rgba(56, 61, 127, 0.22);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.76rem;
+    position: relative;
+    z-index: 200;
+}
+
+.batatais-top-strip-inner {
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.batatais-top-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+}
+
+.batatais-top-brand i {
+    color: #c1e3fe;
+    font-size: 0.88rem;
+}
+
+.batatais-top-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.batatais-top-links a {
+    color: #e8eeff;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.batatais-top-links a:hover {
+    color: #ffffff;
+    opacity: 0.88;
+    text-decoration: underline;
+}
+
+/* Ajuste de espaçamento do body quando a faixa superior está presente */
+body.has-batatais-strip {
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+body.has-batatais-strip > .container,
+body.has-batatais-strip > .answers-container,
+body.has-batatais-strip > .eval-wrapper,
+body.has-batatais-strip > .eval-container {
+    margin-top: 18px !important;
+}
+
+/* ==========================================================================
+   BOTÕES, ABAS, TABELAS E DESTAQUES NA PALETA OFICIAL DE BATATAIS (#383d7f)
+   ========================================================================== */
+.btn-primary,
+.header-badge,
+.admin-tab-btn.active,
+.stepper-step.active,
+.eval-block-badge,
+.protocol-badge {
+    background-color: var(--cor_primaria-fundo) !important;
+    border-color: var(--cor_primaria-fundo) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--cor_primaria-hover) !important;
+    border-color: var(--cor_primaria-hover) !important;
+}
+
+.admin-tab-btn:hover:not(.active) {
+    border-color: var(--cor_primaria-clara) !important;
+    color: var(--primary-color) !important;
+}
+
+.text-primary {
+    color: var(--primary-color) !important;
+}
+
+/* Cabeçalhos de tabela no índigo oficial de Batatais */
+.answers-table thead th,
+#teachersTable thead th,
+.table-container thead th {
+    background: linear-gradient(90deg, #383d7f 0%, #4169ba 100%) !important;
+    color: #ffffff !important;
+    letter-spacing: 0.03em;
+}
+
+/* Cards e containers mais limpos, estilo portal institucional */
+.header-section,
+.kpi-card,
+.chart-card,
+.strategic-section-card,
+.eval-block,
+.ident-card,
+.admin-auth-card,
+.table-wrap {
+    border-color: var(--border-color) !important;
+    box-shadow: 0 3px 12px rgba(1, 44, 61, 0.05) !important;
+}
+
+/* Banner CTA na avaliação com gradiente institucional Batatais */
+.questions-cta-banner {
+    background: linear-gradient(135deg, #2e336e 0%, #383d7f 55%, #4169ba 100%) !important;
+    box-shadow: 0 8px 24px rgba(56, 61, 127, 0.28) !important;
+}
+
+.btn-start-questions {
+    color: #383d7f !important;
+}
+
+.btn-start-questions:hover {
+    background: #eef2ff !important;
+    color: #2b3066 !important;
+}
+
+/* Foco de inputs na cor institucional */
+input:focus, select:focus, textarea:focus {
+    border-color: var(--cor_primaria-clara) !important;
+    box-shadow: 0 0 0 3px rgba(56, 61, 127, 0.14) !important;
+}
+
+/* ==========================================================================
+   RODAPÉ INSTITUCIONAL (espelho de .footer de batatais.sp.gov.br)
+   ========================================================================== */
+.app-footer {
+    background: linear-gradient(90deg, #2e336e 0%, #383d7f 60%, #4169ba 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 16px 20px !important;
+    margin-top: 28px !important;
+    box-shadow: 0 4px 16px rgba(56, 61, 127, 0.2) !important;
+}
+
+.app-footer .footer-info,
+.app-footer .footer-info span,
+.app-footer .footer-info strong,
+.app-footer .footer-info em {
+    color: #eef2ff !important;
+}
+
+.app-footer .footer-info i {
+    color: #c1e3fe !important;
+}
+
+.app-footer .footer-info code {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+.app-footer .footer-separator {
+    opacity: 0.55;
+}
+
+/* Modo Impressão: oculta a faixa superior e mantém rodapé limpo */
+@media print {
+    .batatais-top-strip {
+        display: none !important;
+    }
+    .app-footer {
+        background: none !important;
+        color: #334155 !important;
+        box-shadow: none !important;
+        border-top: 1px solid #cbd5e1 !important;
+        border-radius: 0 !important;
+    }
+    .app-footer .footer-info,
+    .app-footer .footer-info span,
+    .app-footer .footer-info strong,
+    .app-footer .footer-info em,
+    .app-footer .footer-info code {
+        color: #334155 !important;
+        background: none !important;
+        border: none !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .batatais-top-strip {
+        font-size: 0.7rem;
+        padding: 6px 12px;
+    }
+    .batatais-top-strip-inner {
+        justify-content: center;
+        text-align: center;
+    }
+}
