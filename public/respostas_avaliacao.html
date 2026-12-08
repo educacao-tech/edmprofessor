@@ -7352,12 +7352,12 @@
             const cardsHtml = list.map((it, idx) =>
                 `<div class="card ${it.isGold ? 'gold' : ''}"><div class="meta"><strong>${idx + 1}. ${escapeHtml(it.professor)}</strong> • <span style="color:#383d7f;font-weight:700;">${escapeHtml(it.escola)}</span>${it.turmas ? ' • ' + escapeHtml(it.turmas) : ''} • ${escapeHtml(it.data)}${it.isGold ? ' • <strong style="color:#b45309;">★ CITAÇÃO DE OURO</strong>' : ''}</div><div class="txt">${escapeHtml(it.texto)}</div></div>`
             ).join('');
-            win.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recorte Dissertativo EDM 2026</title><style>' + css + '</style></head><body>' +
+            win.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recorte Dissertativo EDM 2026</title><style>' + css + '<' + '/style><' + '/head><body>' +
                 '<div style="border-bottom:2px solid #383d7f;padding-bottom:10px;margin-bottom:16px;"><h1>Secretaria Municipal de Educação de Batatais • EDM 2026</h1>' +
                 '<p class="sub"><strong>' + escapeHtml(qLabel) + '</strong><br>Total no recorte: ' + list.length + ' resposta(s) • Gerado em ' + new Date().toLocaleString('pt-BR') + '</p></div>' +
                 cardsHtml +
                 '<div class="no-print" style="text-align:center;margin-top:20px;"><button onclick="window.print()" style="padding:10px 22px;background:#383d7f;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar em PDF</button></div>' +
-                '</body></html>');
+                '<' + '/body><' + '/html>');
             win.document.close();
         };
 
@@ -8892,9 +8892,6 @@
                         <div style="background: var(--zebra-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
                             <div style="flex: 1; min-width: 220px;">
                                 <div style="font-weight: 700; color: var(--text-color); font-size: 0.90rem; display: flex; align-items: center; gap: 6px;">
-                                    <i class="fas fa-user-clock text-warning"></i> ${escapeHtml(nome)}
-                                </div>
-                                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
                                     <span><i class="fas fa-envelope"></i> ${escapeHtml(email)}</span> • <span><i class="fas fa-school"></i> ${escapeHtml(escola)}</span>
                                 </div>
                                 <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
