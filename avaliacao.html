@@ -5641,6 +5641,14 @@
             if (txt) txt.textContent = `${answeredCount} de ${totalQuestions} respondidas`;
             if (floatCount) floatCount.textContent = `${answeredCount}/${totalQuestions}`;
             if (mapSumTxt) mapSumTxt.textContent = `${answeredCount} de ${totalQuestions} respondidas`;
+            window._evalAnsweredCount = answeredCount;
+            window._evalTotalCount = totalQuestions;
+            const stickyFill = document.getElementById('stickyMiniProgressFill');
+            const stickyTxt = document.getElementById('stickyMiniProgressText');
+            const stickyBtn = document.getElementById('stickyMiniNextBtn');
+            if (stickyFill) stickyFill.style.width = pct + '%';
+            if (stickyTxt) stickyTxt.textContent = `${answeredCount}/${totalQuestions} (${pct}%)`;
+            if (stickyBtn) stickyBtn.style.display = (pct < 100 && answeredCount < totalQuestions) ? 'inline-flex' : 'none';
 
             if (badge) {
                 badge.classList.toggle('celebrate', pct >= 100);
@@ -7099,8 +7107,11 @@
 
             localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
             if (draftStatus) {
-                draftStatus.innerHTML = '<i class="fas fa-check"></i> Rascunho salvo';
+                const hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                draftStatus.innerHTML = `<i class="fas fa-check"></i> Rascunho salvo (${hhmm})`;
                 draftStatus.style.color = '#16a34a';
+                const stickySaved = document.getElementById('stickyMiniSavedLabel');
+                if (stickySaved) stickySaved.textContent = `Salvo ${hhmm}`;
             }
             queueCloudDraftSync(data);
             checkAdminDraftControls();
@@ -8122,7 +8133,92 @@
                 console.warn('Aviso ao aplicar parâmetros de pré-identificação:', err);
             }
         })();
+
+        // Barra de Progresso Compacta Fixa ao Rolar (Mobile & Desktop) + Proteção de Saída
+        (function initStickyProgressAndExitGuard() {
+            const stickyBar = document.getElementById('stickyMiniProgressBar');
+            const mainBox = document.getElementById('evalProgressBox');
+            if (stickyBar && mainBox) {
+                const onScroll = () => {
+                    const formEl = document.getElementById('evaluationForm');
+                    const isFormVisible = formEl && formEl.style.display !== 'none';
+                    const rect = mainBox.getBoundingClientRect();
+                    stickyBar.classList.toggle('visible', isFormVisible && rect.bottom < 10);
+                };
+                window.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
+            }
+
+            window.addEventListener('beforeunload', (e) => {
+                const successScreen = document.getElementById('successScreen');
+                const isSubmitted = successScreen && successScreen.style.display !== 'none' && getComputedStyle(successScreen).display !== 'none';
+                const answered = window._evalAnsweredCount || 0;
+                if (!isSubmitted && answered > 0) {
+                    e.preventDefault();
+                    e.returnValue = 'Você possui respostas em andamento na Avaliação EDM 2026. Deseja realmente sair?';
+                    return e.returnValue;
+                }
+            });
+        })();
     </script>
+
+    <!-- Barra Fixa Compacta de Progresso (aparece ao rolar a página) -->
+    <style>
+        .sticky-mini-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1200;
+            background: var(--card-bg, #ffffff);
+            border-bottom: 1px solid var(--border-color, #cbd5e1);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+            transform: translateY(-110%);
+            transition: transform 0.22s ease;
+            pointer-events: none;
+        }
+        .sticky-mini-progress.visible {
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .sticky-mini-progress-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.78rem;
+        }
+        .sticky-mini-progress-track {
+            height: 4px;
+            width: 100%;
+            background: rgba(56, 61, 127, 0.12);
+        }
+        .sticky-mini-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #383d7f, #10b981);
+            transition: width 0.25s ease;
+        }
+        @media print { .sticky-mini-progress { display: none !important; } }
+    </style>
+    <div id="stickyMiniProgressBar" class="sticky-mini-progress" role="status" aria-live="polite">
+        <div class="sticky-mini-progress-inner">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <i class="fas fa-tasks" style="color: var(--primary-color, #383d7f);"></i>
+                <strong id="stickyMiniProgressText" style="color: var(--text-color, #0f172a); white-space:nowrap;">0/23 (0%)</strong>
+                <span id="stickyMiniSavedLabel" style="font-size:0.72rem; color:#16a34a; font-weight:600; white-space:nowrap;"></span>
+            </div>
+            <button type="button" id="stickyMiniNextBtn" onclick="window.goToNextUnanswered && window.goToNextUnanswered()" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; border:1px solid var(--primary-color, #383d7f); background:rgba(56,61,127,0.08); color:var(--primary-color, #383d7f); font-size:0.74rem; font-weight:700; cursor:pointer; white-space:nowrap;">
+                <i class="fas fa-arrow-down"></i> Pendente
+            </button>
+        </div>
+        <div class="sticky-mini-progress-track">
+            <div id="stickyMiniProgressFill" class="sticky-mini-progress-fill"></div>
+        </div>
+    </div>
 
     <!-- Barra Flutuante de Pendências na Etapa Final -->
     <div id="floatingPendingBar" class="floating-pending-bar" role="status" aria-live="polite">

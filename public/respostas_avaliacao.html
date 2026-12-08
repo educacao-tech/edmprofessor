@@ -2087,6 +2087,31 @@
                             <option value="OUTRA">OUTRA</option>
                         </select>
                     </div>
+                    <div style="min-width: 150px;">
+                        <label for="filterQualitativeAno" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Ano / Série:</label>
+                        <select id="filterQualitativeAno" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
+                            <option value="">Todos os Anos</option>
+                            <option value="EDUCAÇÃO INFANTIL">Educação Infantil</option>
+                            <option value="1º ANO">1º Ano</option>
+                            <option value="2º ANO">2º Ano</option>
+                            <option value="3º ANO">3º Ano</option>
+                            <option value="4º ANO">4º Ano</option>
+                            <option value="5º ANO">5º Ano</option>
+                            <option value="1º AO 5º ANO">1º ao 5º Ano</option>
+                            <option value="6º AO 9º ANO">6º ao 9º Ano</option>
+                            <option value="EJA">EJA</option>
+                        </select>
+                    </div>
+                    <div style="min-width: 145px;">
+                        <label for="filterQualitativePeriodo" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Período / Turno:</label>
+                        <select id="filterQualitativePeriodo" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
+                            <option value="">Todos os Períodos</option>
+                            <option value="MANHÃ">Manhã</option>
+                            <option value="TARDE">Tarde</option>
+                            <option value="INTEGRAL">Integral</option>
+                            <option value="NOTURNO">Noturno</option>
+                        </select>
+                    </div>
                     <div style="min-width: 195px;">
                         <label for="sortQualitativeBy" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Ordenar Respostas por:</label>
                         <select id="sortQualitativeBy" class="school-filter-select" style="width: 100%;" onchange="renderQualitativeAnswers()">
@@ -2109,6 +2134,27 @@
                             <i class="fas fa-search"></i>
                             <input type="search" id="searchQualitativeText" name="search_qual_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Ex: internet, formação, jogos, tablet, gestão..." oninput="renderQualitativeAnswers()">
                         </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Curadoria (Citações de Ouro) e Exportação do Recorte -->
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                        <button type="button" id="btnFilterGoldQuotes" class="btn btn-secondary btn-sm" onclick="toggleGoldQuotesFilter()" title="Mostrar apenas respostas marcadas como Citação de Ouro">
+                            <i class="fas fa-star" style="color: #f59e0b;"></i> Apenas Citações de Ouro (<span id="goldQuotesCount">0</span>)
+                        </button>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Exportar Recorte:</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportQualitativeSliceCopy()" title="Copiar respostas filtradas para a área de transferência">
+                            <i class="fas fa-copy"></i> Copiar Texto
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportQualitativeSlicePDF()" title="Gerar PDF institucional das respostas filtradas">
+                            <i class="fas fa-file-pdf" style="color: #ef4444;"></i> PDF
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportQualitativeSliceDOCX()" title="Baixar arquivo Word (.docx) com as respostas filtradas">
+                            <i class="fas fa-file-word" style="color: #2563eb;"></i> Word (.docx)
+                        </button>
                     </div>
                 </div>
 
@@ -2151,6 +2197,9 @@
                         <option value="protocolo_asc">Ordenar: Protocolo (A → Z)</option>
                     </select>
                 </div>
+
+                <!-- Detector de Duplicidades & Inconsistências -->
+                <div id="dataQualityAlertsBox" style="display: none; margin-bottom: 14px;"></div>
 
                 <!-- Tabela -->
                 <div class="table-wrap">
@@ -2440,13 +2489,19 @@
                                 <h3><i class="fas fa-spider text-primary"></i> Radar Pedagógico (Escola × Média da Rede)</h3>
                                 <p>Comparação visual nos 6 eixos-chave da avaliação anual.</p>
                             </div>
-                            <select id="radarSchoolSelect" class="school-filter-select" onchange="renderPedagogicalRadar()" style="min-width: 190px; font-size: 0.78rem; padding: 6px 8px;">
-                                <option value="">Média Geral da Rede</option>
-                            </select>
+                            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                                <select id="radarSchoolSelect" class="school-filter-select" onchange="renderPedagogicalRadar()" style="min-width: 165px; font-size: 0.78rem; padding: 6px 8px;" title="Escola A (Verde)">
+                                    <option value="">Escola A: Rede</option>
+                                </select>
+                                <select id="radarSchoolSelectB" class="school-filter-select" onchange="renderPedagogicalRadar()" style="min-width: 165px; font-size: 0.78rem; padding: 6px 8px;" title="Escola B para Comparativo Lado a Lado (Laranja)">
+                                    <option value="">Escola B: Nenhuma</option>
+                                </select>
+                            </div>
                         </div>
                         <div style="position: relative; height: 320px; width: 100%;">
                             <canvas id="chartPedagogicalRadar"></canvas>
                         </div>
+                        <div id="radarCompareTableWrap" style="margin-top: 12px; display: none;"></div>
                     </div>
 
                     <!-- 2. Ranking de Competências Desenvolvidas nos Alunos (Q9) -->
@@ -2983,6 +3038,7 @@
             try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
             try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
             try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
+            try { if (typeof window.loadGoldQuotes === 'function') await window.loadGoldQuotes(); } catch (e) {}
             try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
             try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
             try { if (typeof renderAdvancedAnalyticsTab === 'function') renderAdvancedAnalyticsTab(); } catch (e) { console.error("Erro em renderAdvancedAnalyticsTab:", e); }
@@ -3398,12 +3454,87 @@
             filterTable();
         };
 
+        // Detector Automático de Duplicidades & Inconsistências (Tabela Geral)
+        window._activeQualityFilter = '';
+        window.filterTableByIssue = (issueType) => {
+            window._activeQualityFilter = (window._activeQualityFilter === issueType) ? '' : issueType;
+            filterTable();
+        };
+
+        function computeDataQualityIssues() {
+            const OFFICIAL_SCHOOLS = ['ALZIRA ACRA', 'ANNA BONAGURA', 'BRAGA MORATO', 'CAIC', 'CÉLIA BUENO', 'ESTHER VIANNA', 'PADRE BENITO'];
+            const byEmail = {}, byName = {};
+            const dupIds = new Set();
+            const nonStdSchoolIds = new Set();
+            const missingTurmasIds = new Set();
+
+            allAvaliacoes.forEach((a, idx) => {
+                const keyId = a.id || String(idx);
+                const em = (a.email || '').toLowerCase().trim();
+                const nm = (a.professor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+                if (em) {
+                    if (!byEmail[em]) byEmail[em] = [];
+                    byEmail[em].push(keyId);
+                }
+                if (nm && nm !== 'docente nao informado') {
+                    if (!byName[nm]) byName[nm] = [];
+                    byName[nm].push(keyId);
+                }
+                const sc = (a.escola || '').toUpperCase().trim();
+                if (!sc || !OFFICIAL_SCHOOLS.includes(sc)) nonStdSchoolIds.add(keyId);
+                if (!a.turmas || !String(a.turmas).trim()) missingTurmasIds.add(keyId);
+            });
+
+            Object.values(byEmail).forEach(arr => { if (arr.length > 1) arr.forEach(id => dupIds.add(id)); });
+            Object.values(byName).forEach(arr => { if (arr.length > 1) arr.forEach(id => dupIds.add(id)); });
+
+            return { dupIds, nonStdSchoolIds, missingTurmasIds };
+        }
+
+        function renderDataQualityAlerts(issues) {
+            const box = document.getElementById('dataQualityAlertsBox');
+            if (!box) return;
+            const totalIssues = issues.dupIds.size + issues.nonStdSchoolIds.size + issues.missingTurmasIds.size;
+            if (totalIssues === 0) {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+            const cur = window._activeQualityFilter;
+            const pill = (type, count, icon, label, color, bg) => {
+                if (count === 0) return '';
+                const active = cur === type;
+                return `<button type="button" onclick="filterTableByIssue('${type}')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1.5px solid ${active ? color : 'transparent'};background:${bg};color:${color};">
+                    <i class="fas ${icon}"></i> ${label}: <strong>${count}</strong> ${active ? '(filtrando • clique p/ limpar)' : ''}
+                </button>`;
+            };
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:10px;background:var(--card-bg);border:1px solid var(--border-color);border-left:4px solid #f59e0b;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                        <span style="font-size:0.78rem;font-weight:800;color:var(--text-color);text-transform:uppercase;"><i class="fas fa-shield-virus" style="color:#f59e0b;"></i> Revisão de Qualidade:</span>
+                        ${pill('duplicados', issues.dupIds.size, 'fa-clone', 'Possíveis Duplicados', '#dc2626', 'rgba(239,68,68,0.12)')}
+                        ${pill('escola_fora', issues.nonStdSchoolIds.size, 'fa-school-circle-exclamation', 'Escola fora do padrão', '#d97706', 'rgba(245,158,11,0.14)')}
+                        ${pill('sem_turma', issues.missingTurmasIds.size, 'fa-users-slash', 'Sem Turma/Ano', '#2563eb', 'rgba(37,99,235,0.12)')}
+                    </div>
+                    ${cur ? `<button type="button" class="btn btn-secondary btn-sm" onclick="filterTableByIssue('')" style="font-size:0.74rem;padding:4px 9px;"><i class="fas fa-times"></i> Mostrar Todas</button>` : ''}
+                </div>
+            `;
+        }
+
         window.filterTable = () => {
             const search = document.getElementById('searchInput').value.toLowerCase().trim();
             const school = document.getElementById('schoolFilter').value.toUpperCase().trim();
             const sortMode = document.getElementById('sortTableBy')?.value || 'data_desc';
+            const issues = computeDataQualityIssues();
+            renderDataQualityAlerts(issues);
 
-            const filtered = allAvaliacoes.filter(item => {
+            const filtered = allAvaliacoes.filter((item, idx) => {
+                const keyId = item.id || String(idx);
+                if (window._activeQualityFilter === 'duplicados' && !issues.dupIds.has(keyId)) return false;
+                if (window._activeQualityFilter === 'escola_fora' && !issues.nonStdSchoolIds.has(keyId)) return false;
+                if (window._activeQualityFilter === 'sem_turma' && !issues.missingTurmasIds.has(keyId)) return false;
+
                 const matchSearch = !search || 
                     (item.professor || '').toLowerCase().includes(search) || 
                     (item.email || '').toLowerCase().includes(search) || 
@@ -5994,26 +6125,79 @@
 
             const netData = axes.map(ax => calc(allAvaliacoes, ax.k, ax.fn));
             const chosenSchool = (document.getElementById('radarSchoolSelect')?.value || '').toUpperCase().trim();
+            const chosenSchoolB = (document.getElementById('radarSchoolSelectB')?.value || '').toUpperCase().trim();
             const datasets = [{
                 label: 'Média Geral da Rede',
                 data: netData,
                 borderColor: '#383d7f',
-                backgroundColor: 'rgba(56, 61, 127, 0.14)',
-                borderWidth: 2.5,
-                borderDash: chosenSchool ? [5, 4] : [],
+                backgroundColor: 'rgba(56, 61, 127, 0.12)',
+                borderWidth: 2.2,
+                borderDash: (chosenSchool || chosenSchoolB) ? [5, 4] : [],
                 pointBackgroundColor: '#383d7f'
             }];
 
+            let dataA = null, dataB = null;
             if (chosenSchool) {
                 const scArr = allAvaliacoes.filter(a => (a.escola || '').toUpperCase().trim() === chosenSchool);
+                dataA = axes.map(ax => calc(scArr, ax.k, ax.fn));
                 datasets.push({
                     label: `${chosenSchool} (${scArr.length} resp.)`,
-                    data: axes.map(ax => calc(scArr, ax.k, ax.fn)),
+                    data: dataA,
                     borderColor: '#10b981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.22)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.20)',
                     borderWidth: 2.5,
                     pointBackgroundColor: '#10b981'
                 });
+            }
+            if (chosenSchoolB && chosenSchoolB !== chosenSchool) {
+                const scArrB = allAvaliacoes.filter(a => (a.escola || '').toUpperCase().trim() === chosenSchoolB);
+                dataB = axes.map(ax => calc(scArrB, ax.k, ax.fn));
+                datasets.push({
+                    label: `${chosenSchoolB} (${scArrB.length} resp.)`,
+                    data: dataB,
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.20)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#f59e0b'
+                });
+            }
+
+            // Tabela Comparativa Lado a Lado (Escola A × Escola B)
+            const cmpWrap = document.getElementById('radarCompareTableWrap');
+            if (cmpWrap) {
+                if (dataA && dataB) {
+                    cmpWrap.style.display = 'block';
+                    cmpWrap.innerHTML = `
+                        <div style="overflow-x:auto; border:1px solid var(--border-color); border-radius:8px;">
+                            <table class="answers-table" style="font-size:0.76rem; margin:0;">
+                                <thead>
+                                    <tr>
+                                        <th>Eixo Pedagógico</th>
+                                        <th style="text-align:center; color:#059669;">${escapeHtml(chosenSchool)}</th>
+                                        <th style="text-align:center; color:#d97706;">${escapeHtml(chosenSchoolB)}</th>
+                                        <th style="text-align:center;">Diferença (A−B)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${axes.map((ax, i) => {
+                                        const diff = dataA[i] - dataB[i];
+                                        const diffColor = diff > 0 ? '#059669' : (diff < 0 ? '#d97706' : 'var(--text-secondary)');
+                                        const diffStr = diff > 0 ? `+${diff} p.p.` : `${diff} p.p.`;
+                                        return `<tr>
+                                            <td><strong>${escapeHtml(ax.label)}</strong></td>
+                                            <td style="text-align:center; font-weight:700;">${dataA[i]}%</td>
+                                            <td style="text-align:center; font-weight:700;">${dataB[i]}%</td>
+                                            <td style="text-align:center; font-weight:800; color:${diffColor};">${diffStr}</td>
+                                        </tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    cmpWrap.style.display = 'none';
+                    cmpWrap.innerHTML = '';
+                }
             }
 
             if (chartInstances.pedagogicalRadar) chartInstances.pedagogicalRadar.destroy();
@@ -6049,15 +6233,22 @@
             const txtColor = isDark ? '#e2e8f0' : '#334155';
             const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
 
-            // 1. Popula seletor do Radar e desenha Radar
+            // 1. Popula seletores do Radar (Escola A e Escola B) e desenha Radar
             const radarSel = document.getElementById('radarSchoolSelect');
+            const radarSelB = document.getElementById('radarSchoolSelectB');
+            const schoolsListRadar = Array.from(new Set(allAvaliacoes.map(a => (a.escola || '').toUpperCase().trim()).filter(Boolean))).sort();
             if (radarSel) {
                 const prev = radarSel.value;
-                const schools = Array.from(new Set(allAvaliacoes.map(a => (a.escola || '').toUpperCase().trim()).filter(Boolean))).sort();
                 radarSel.innerHTML = `<option value="">Apenas Média da Rede</option>` +
-                    schools.map(sc => `<option value="${escapeHtml(sc)}">Comparar: ${escapeHtml(sc)}</option>`).join('');
-                if (prev && schools.includes(prev)) radarSel.value = prev;
-                else if (!prev && schools.length > 0) radarSel.value = schools[0];
+                    schoolsListRadar.map(sc => `<option value="${escapeHtml(sc)}">Escola A: ${escapeHtml(sc)}</option>`).join('');
+                if (prev && schoolsListRadar.includes(prev)) radarSel.value = prev;
+                else if (!prev && schoolsListRadar.length > 0) radarSel.value = schoolsListRadar[0];
+            }
+            if (radarSelB) {
+                const prevB = radarSelB.value;
+                radarSelB.innerHTML = `<option value="">Escola B: Nenhuma</option>` +
+                    schoolsListRadar.map(sc => `<option value="${escapeHtml(sc)}">Escola B: ${escapeHtml(sc)}</option>`).join('');
+                if (prevB && schoolsListRadar.includes(prevB)) radarSelB.value = prevB;
             }
             renderPedagogicalRadar();
 
@@ -7072,15 +7263,152 @@
             renderQualitativeAnswers();
         };
 
-        // Renderização de Respostas Dissertativas (Qualitativas) com Nuvem de Tags, Filtro por Escola e Highlight
+        // Citações de Ouro (persistência no Firestore configuracoes/citacoes_ouro + cache local)
+        window._goldQuotesSet = new Set();
+        window._goldQuotesOnly = false;
+        window._lastQualitativeFiltered = [];
+
+        window.loadGoldQuotes = async () => {
+            try {
+                const cached = JSON.parse(localStorage.getItem('edm_gold_quotes_v1') || '[]');
+                if (Array.isArray(cached)) window._goldQuotesSet = new Set(cached);
+            } catch (e) {}
+            try {
+                const snap = await getDoc(doc(db, 'configuracoes', 'citacoes_ouro'));
+                if (snap.exists() && Array.isArray(snap.data().keys)) {
+                    window._goldQuotesSet = new Set(snap.data().keys);
+                    localStorage.setItem('edm_gold_quotes_v1', JSON.stringify([...window._goldQuotesSet]));
+                }
+            } catch (e) {}
+            const cntEl = document.getElementById('goldQuotesCount');
+            if (cntEl) cntEl.textContent = window._goldQuotesSet.size;
+        };
+
+        window.toggleGoldQuote = async (quoteKey) => {
+            if (typeof window.isAdminRole === 'function' && !window.isAdminRole()) {
+                alert('Acesso somente leitura (Modo Consulta). Apenas administradores podem destacar Citações de Ouro.');
+                return;
+            }
+            if (!quoteKey) return;
+            if (window._goldQuotesSet.has(quoteKey)) {
+                window._goldQuotesSet.delete(quoteKey);
+            } else {
+                window._goldQuotesSet.add(quoteKey);
+            }
+            const arr = [...window._goldQuotesSet];
+            try { localStorage.setItem('edm_gold_quotes_v1', JSON.stringify(arr)); } catch (e) {}
+            try {
+                await setDoc(doc(db, 'configuracoes', 'citacoes_ouro'), {
+                    keys: arr,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Não foi possível sincronizar Citações de Ouro no Firestore:', err);
+            }
+            renderQualitativeAnswers();
+        };
+
+        window.toggleGoldQuotesFilter = () => {
+            window._goldQuotesOnly = !window._goldQuotesOnly;
+            const btn = document.getElementById('btnFilterGoldQuotes');
+            if (btn) {
+                btn.style.background = window._goldQuotesOnly ? 'rgba(245, 158, 11, 0.18)' : '';
+                btn.style.borderColor = window._goldQuotesOnly ? '#f59e0b' : '';
+                btn.style.color = window._goldQuotesOnly ? '#b45309' : '';
+            }
+            renderQualitativeAnswers();
+        };
+
+        window.exportQualitativeSliceCopy = async () => {
+            const list = window._lastQualitativeFiltered || [];
+            if (list.length === 0) { alert('Nenhuma resposta filtrada para copiar.'); return; }
+            const qLabel = document.getElementById('selectQualitativeQ')?.selectedOptions?.[0]?.textContent || 'Questão Dissertativa';
+            const lines = [
+                `AVALIAÇÃO ANUAL EDM 2026 — RECORTE DE RESPOSTAS DISSERTATIVAS`,
+                `Questão: ${qLabel}`,
+                `Total no recorte: ${list.length} resposta(s) | Gerado em: ${new Date().toLocaleString('pt-BR')}`,
+                '------------------------------------------------------------',
+                ...list.map((it, idx) => `${idx + 1}. ${it.professor} (${it.escola}${it.turmas ? ' • ' + it.turmas : ''})${it.isGold ? ' ★ CITAÇÃO DE OURO' : ''}\n"${it.texto}"\n`)
+            ];
+            const txt = lines.join('\n');
+            try {
+                await navigator.clipboard.writeText(txt);
+                alert(`${list.length} resposta(s) copiada(s) com sucesso! Basta colar no Word, pauta de HTPC ou e-mail.`);
+            } catch (e) {
+                prompt('Copie o recorte abaixo:', txt);
+            }
+        };
+
+        window.exportQualitativeSlicePDF = () => {
+            const list = window._lastQualitativeFiltered || [];
+            if (list.length === 0) { alert('Nenhuma resposta filtrada para exportar em PDF.'); return; }
+            const qLabel = document.getElementById('selectQualitativeQ')?.selectedOptions?.[0]?.textContent || 'Questão Dissertativa';
+            const win = window.open('', '_blank', 'width=960,height=760');
+            if (!win) { alert('Permita pop-ups para gerar o PDF.'); return; }
+            const css = 'body{font-family:Arial,sans-serif;color:#1e293b;margin:26px;line-height:1.5;}h1{font-size:17px;color:#383d7f;margin:0 0 4px;}p.sub{font-size:12px;color:#475569;margin:0 0 16px;}.card{border:1px solid #cbd5e1;border-left:4px solid #383d7f;border-radius:6px;padding:10px 14px;margin-bottom:10px;page-break-inside:avoid;}.card.gold{border-left-color:#f59e0b;background:#fffbeb;}.meta{font-size:11px;color:#475569;margin-bottom:5px;}.txt{font-size:12.5px;white-space:pre-wrap;}@media print{.no-print{display:none;}}';
+            const cardsHtml = list.map((it, idx) =>
+                `<div class="card ${it.isGold ? 'gold' : ''}"><div class="meta"><strong>${idx + 1}. ${escapeHtml(it.professor)}</strong> • <span style="color:#383d7f;font-weight:700;">${escapeHtml(it.escola)}</span>${it.turmas ? ' • ' + escapeHtml(it.turmas) : ''} • ${escapeHtml(it.data)}${it.isGold ? ' • <strong style="color:#b45309;">★ CITAÇÃO DE OURO</strong>' : ''}</div><div class="txt">${escapeHtml(it.texto)}</div></div>`
+            ).join('');
+            win.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recorte Dissertativo EDM 2026</title><style>' + css + '</style></head><body>' +
+                '<div style="border-bottom:2px solid #383d7f;padding-bottom:10px;margin-bottom:16px;"><h1>Secretaria Municipal de Educação de Batatais • EDM 2026</h1>' +
+                '<p class="sub"><strong>' + escapeHtml(qLabel) + '</strong><br>Total no recorte: ' + list.length + ' resposta(s) • Gerado em ' + new Date().toLocaleString('pt-BR') + '</p></div>' +
+                cardsHtml +
+                '<div class="no-print" style="text-align:center;margin-top:20px;"><button onclick="window.print()" style="padding:10px 22px;background:#383d7f;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar em PDF</button></div>' +
+                '</body></html>');
+            win.document.close();
+        };
+
+        window.exportQualitativeSliceDOCX = async () => {
+            const list = window._lastQualitativeFiltered || [];
+            if (list.length === 0) { alert('Nenhuma resposta filtrada para exportar em Word.'); return; }
+            if (typeof window.docx === 'undefined') { alert('Biblioteca Word (.docx) não carregada. Recarregue a página.'); return; }
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel } = window.docx;
+            const qLabel = document.getElementById('selectQualitativeQ')?.selectedOptions?.[0]?.textContent || 'Questão Dissertativa';
+            const children = [
+                new Paragraph({ text: 'Secretaria Municipal de Educação de Batatais • EDM 2026', heading: HeadingLevel.HEADING_1 }),
+                new Paragraph({ children: [new TextRun({ text: 'Recorte de Respostas Dissertativas — ' + qLabel, bold: true, size: 22 })], spacing: { after: 120 } }),
+                new Paragraph({ children: [new TextRun({ text: `Total no recorte: ${list.length} resposta(s) • Gerado em ${new Date().toLocaleString('pt-BR')}`, italics: true, color: '555555', size: 18 })], spacing: { after: 240 } })
+            ];
+            list.forEach((it, idx) => {
+                children.push(new Paragraph({
+                    children: [
+                        new TextRun({ text: `${idx + 1}. ${it.professor} `, bold: true, size: 21 }),
+                        new TextRun({ text: `(${it.escola}${it.turmas ? ' • ' + it.turmas : ''})`, color: '383D7F', bold: true, size: 19 }),
+                        ...(it.isGold ? [new TextRun({ text: '  ★ CITAÇÃO DE OURO', bold: true, color: 'B45309', size: 18 })] : [])
+                    ],
+                    spacing: { before: 140, after: 40 }
+                }));
+                children.push(new Paragraph({
+                    children: [new TextRun({ text: it.texto, size: 20 })],
+                    spacing: { after: 140 }
+                }));
+            });
+            const docFile = new Document({ sections: [{ children }] });
+            const blob = await Packer.toBlob(docFile);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `recorte_dissertativo_edm2026_${new Date().toISOString().slice(0, 10)}.docx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        // Renderização de Respostas Dissertativas (Qualitativas) com Nuvem de Tags, Filtros Combinados, Citações de Ouro e Highlight
         window.renderQualitativeAnswers = () => {
             const qKey = document.getElementById('selectQualitativeQ')?.value || 'q8';
             const schoolFilterVal = (document.getElementById('filterQualitativeSchool')?.value || '').toUpperCase().trim();
+            const anoFilterVal = (document.getElementById('filterQualitativeAno')?.value || '').toUpperCase().trim();
+            const periodoFilterVal = (document.getElementById('filterQualitativePeriodo')?.value || '').toUpperCase().trim();
             const searchInput = document.getElementById('searchQualitativeText');
             const searchText = (searchInput?.value || '').toLowerCase().trim();
             const container = document.getElementById('qualitativeAnswersContainer');
             const keywordsWrap = document.getElementById('qualitativeKeywordsWrap');
             if (!container) return;
+
+            const cntEl = document.getElementById('goldQuotesCount');
+            if (cntEl) cntEl.textContent = window._goldQuotesSet.size;
 
             const highlightText = (rawText, term) => {
                 const safe = escapeHtml(rawText);
@@ -7099,6 +7427,8 @@
 
             allAvaliacoes.forEach(item => {
                 if (schoolFilterVal && (item.escola || '').toUpperCase().trim() !== schoolFilterVal) return;
+                if (anoFilterVal && extractAnoSortInfo(item).label !== anoFilterVal) return;
+                if (periodoFilterVal && extractPeriodoSortInfo(item).label !== periodoFilterVal) return;
                 const resp = item.respostas || {};
                 let answer = resp[qKey];
                 if (resp[`${qKey}_outros`]) answer = (answer ? answer + " | Outros: " : "Outros: ") + resp[`${qKey}_outros`];
@@ -7117,8 +7447,14 @@
                         wordFrequency[w] = (wordFrequency[w] || 0) + 1;
                     });
 
+                    const quoteKey = `${item.id || item.protocolo || item.professor || 'doc'}__${qKey}`;
+                    const isGold = window._goldQuotesSet.has(quoteKey);
+                    if (window._goldQuotesOnly && !isGold) return;
+
                     if (!searchText || cleanAnswer.toLowerCase().includes(searchText) || (item.professor || '').toLowerCase().includes(searchText) || (item.escola || '').toLowerCase().includes(searchText) || (item.turmas || '').toLowerCase().includes(searchText)) {
                         list.push({
+                            quoteKey,
+                            isGold,
                             professor: item.professor || 'Docente',
                             escola: item.escola || 'Escola não informada',
                             turmas: item.turmas || '',
@@ -7136,6 +7472,7 @@
             // Ordenar respostas qualitativas conforme critério selecionado
             const qualSortMode = document.getElementById('sortQualitativeBy')?.value || 'data_desc';
             const sortedList = sortEvaluationsList(list, qualSortMode);
+            window._lastQualitativeFiltered = sortedList;
 
             // Montar Nuvem de Tags Inteligentes
             if (keywordsWrap) {
@@ -7172,7 +7509,7 @@
                     <span style="font-size: 0.76rem; font-weight: 600; opacity: 0.85;"><i class="fas fa-arrow-down-short-wide"></i> Ordenado por: ${escapeHtml(qualSortLabel)}</span>
                 </div>
                 ${sortedList.map(item => `
-                    <div class="qualitative-card">
+                    <div class="qualitative-card" style="${item.isGold ? 'border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.04);' : ''}">
                         <div class="qualitative-card-meta">
                             <div>
                                 <strong style="color: var(--text-color); font-size: 0.95rem;">${highlightText(item.professor, searchText)}</strong>
@@ -7180,9 +7517,12 @@
                                 <span style="color: var(--primary-color); font-weight: 600;">${highlightText(item.escola, searchText)}</span>
                                 ${item.turmas ? `<span style="margin: 0 6px;">•</span><span>${escapeHtml(item.turmas)}</span>` : ''}
                             </div>
-                            <div>
+                            <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="toggleGoldQuote('${escapeHtml(item.quoteKey)}')" title="${item.isGold ? 'Remover das Citações de Ouro' : 'Marcar como Citação de Ouro'}" style="padding: 2px 8px; font-size: 0.72rem; ${item.isGold ? 'background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #b45309;' : ''}">
+                                    <i class="${item.isGold ? 'fas' : 'far'} fa-star" style="color: #f59e0b;"></i> ${item.isGold ? 'Destaque' : 'Destacar'}
+                                </button>
                                 <span class="protocol-badge">${escapeHtml(item.protocolo)}</span>
-                                <span style="margin-left: 8px;"><i class="far fa-clock"></i> ${escapeHtml(item.data)}</span>
+                                <span><i class="far fa-clock"></i> ${escapeHtml(item.data)}</span>
                             </div>
                         </div>
                         <div class="qualitative-card-text">${highlightText(item.texto, searchText)}</div>
@@ -8105,7 +8445,10 @@
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="copyDirectEvalLinkFromAdmin('${safeEmail}', '${safeNome}')" title="Copiar link direto pré-identificado" style="padding:4px 8px; font-size:0.74rem;">
                                     <i class="fas fa-link"></i>
                                 </button>
-                                ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Enviar lembrete com link no WhatsApp" style="padding:4px 8px; font-size:0.74rem; color:#059669; text-decoration:none;"><i class="fab fa-whatsapp"></i></a>` : ''}
+                                ${waLink
+                                    ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Abrir conversa com lembrete no WhatsApp" style="padding:4px 8px; font-size:0.74rem; color:#059669; text-decoration:none;"><i class="fab fa-whatsapp"></i></a>`
+                                    : `<button type="button" class="btn btn-secondary btn-sm" onclick="copyIndividualPendingWhatsApp('${safeNome}', '${safeEmail}', '${escapeHtml(schoolName).replace(/'/g, "\\'")}')" title="Copiar mensagem de lembrete para WhatsApp" style="padding:4px 8px; font-size:0.74rem; color:#059669;"><i class="fab fa-whatsapp"></i></button>`
+                                }
                             </div>
                         </div>
                     `;
@@ -8408,6 +8751,22 @@
                 '<' + '/body><' + '/html>';
             win.document.write(htmlDoc);
             win.document.close();
+        };
+
+        window.copyIndividualPendingWhatsApp = async (nome, email, schoolName) => {
+            const directUrl = new URL('avaliacao.html', window.location.href);
+            if (email) directUrl.searchParams.set('email', email.trim().toLowerCase());
+            if (nome) directUrl.searchParams.set('nome', nome.trim());
+            const msg = `Olá Prof. ${nome || 'Docente'}! Tudo bem?\n\n` +
+                `Passando para lembrar sobre a *Avaliação Anual EDM 2026*${schoolName ? ` (${schoolName})` : ''}.\n` +
+                `Segue seu link direto já identificado para facilitar o preenchimento:\n${directUrl.toString()}\n\n` +
+                `Muito obrigado pela parceria!`;
+            try {
+                await navigator.clipboard.writeText(msg);
+                alert(`Lembrete de WhatsApp para ${nome || 'docente'} copiado! Basta colar na conversa.`);
+            } catch (e) {
+                prompt('Copie a mensagem abaixo para o WhatsApp:', msg);
+            }
         };
 
         window.copyPendingSchoolEmails = async () => {
