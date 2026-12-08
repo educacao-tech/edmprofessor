@@ -8915,6 +8915,42 @@
         // Backup Completo do Sistema em JSON (Professores + Avaliações + Configurações)
         window.downloadFullSystemBackup = async () => {
             try {
+                const profs = await loadRegisteredProfessoresForAdherence();
+                let configGeral = null;
+                let configQuestoes = null;
+                try {
+                    const snapGeral = await getDoc(doc(db, 'configuracoes', 'geral'));
+                    if (snapGeral.exists()) configGeral = snapGeral.data();
+                } catch (e) {}
+                try {
+                    const snapQ = await getDoc(doc(db, 'configuracoes', 'questoes_avaliacao_2026'));
+                    if (snapQ.exists()) configQuestoes = snapQ.data();
+                } catch (e) {}
+
+                const snapshot = {
+                    exportedAt: new Date().toISOString(),
+                    sistema: 'EDM - Educação Digital e Midiática',
+                    totais: {
+                        professores: profs.length,
+                        avaliacoes_2026: allAvaliacoes.length
+                    },
+                    professores: profs,
+                    avaliacoes_2026: allAvaliacoes,
+                    configuracoes: {
+                        geral: configGeral,
+                        questoes_avaliacao_2026: configQuestoes
+                    }
+                };
+
+                const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup_edm_completo_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
             } catch (err) {
                 console.error('Erro ao gerar backup completo:', err);
                 alert('Erro ao gerar backup JSON: ' + (err.message || err));
