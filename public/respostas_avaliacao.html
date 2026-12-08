@@ -1637,6 +1637,7 @@
         }
     </style>
     <link rel="stylesheet" href="batatais-theme.css?v=20261208">
+    <script src="batatais-a11y.js?v=20261208" defer></script>
 </head>
 <body class="has-batatais-strip">
     <!-- Faixa Superior Institucional (Padrão batatais.sp.gov.br) -->
@@ -1674,6 +1675,9 @@
                     </button>
                     <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="openCoordinatorKeyModal()" style="border-color: #6366f1; color: #4f46e5; font-weight: 700;" title="Gerar ou alterar a chave de acesso somente leitura (Modo Consulta)">
                         <i class="fas fa-key"></i> Chave de Consulta
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="openAuditLogModal()" title="Ver histórico de alterações administrativas (Log de Auditoria)">
+                        <i class="fas fa-clock-rotate-left"></i> Auditoria
                     </button>
                     <button type="button" class="btn btn-secondary btn-sm admin-only-action" onclick="downloadFullSystemBackup()" title="Baixar backup completo do sistema em JSON (Professores, Avaliações e Configurações)">
                         <i class="fas fa-download"></i> Backup JSON
@@ -2159,6 +2163,72 @@
                     </div>
                 </div>
 
+                <!-- CENTRAL DE PUBLICAÇÕES & RELATÓRIOS OFICIAIS -->
+                <div class="strategic-section-card" style="background: linear-gradient(135deg, rgba(56,61,127,0.05), rgba(65,105,186,0.03));">
+                    <div class="strategic-section-header" style="margin-bottom: 14px;">
+                        <div>
+                            <h3><i class="fas fa-folder-open text-primary"></i> Central de Relatórios & Publicações Oficiais</h3>
+                            <p>Gere documentos prontos para diretoras, Secretaria de Educação e 1º Encontro Formativo de 2027.</p>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px;">
+                        <!-- 1. Dossiê Individual por Escola -->
+                        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-color); margin-bottom: 4px;">
+                                    <i class="fas fa-school text-primary"></i> Dossiê Individual por Escola
+                                </div>
+                                <div style="font-size: 0.77rem; color: var(--text-secondary); line-height: 1.4;">
+                                    PDF exclusivo comparando uma escola com a média da rede + desafios e demandas da unidade.
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <select id="dossierSchoolSelect" class="school-filter-select" style="flex: 1; min-width: 0; font-size: 0.78rem; padding: 6px 8px;">
+                                    <option value="">Selecione a Escola...</option>
+                                </select>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="exportSchoolDossierPDF()" style="white-space: nowrap; font-size: 0.76rem;">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Caderno de Boas Práticas & Cápsula do Tempo -->
+                        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-color); margin-bottom: 4px;">
+                                    <i class="fas fa-star" style="color: #f59e0b;"></i> Boas Práticas & Cápsula do Tempo
+                                </div>
+                                <div style="font-size: 0.77rem; color: var(--text-secondary); line-height: 1.4;">
+                                    Compila experiências de sucesso (Q7), pontos fortes (Q17) e recados da Cápsula do Tempo (Q21).
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="exportGoodPracticesAndCapsulePDF()" style="flex: 1; justify-content: center; font-size: 0.76rem;">
+                                    <i class="fas fa-file-pdf"></i> Salvar PDF
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="exportGoodPracticesAndCapsuleDOCX()" style="flex: 1; justify-content: center; font-size: 0.76rem; border-color: #2563eb; color: #1d4ed8; font-weight: 700;">
+                                    <i class="fas fa-file-word"></i> Salvar DOCX
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. Ata Oficial de Presença -->
+                        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-color); margin-bottom: 4px;">
+                                    <i class="fas fa-file-signature" style="color: #10b981;"></i> Ata Oficial de Presença
+                                </div>
+                                <div style="font-size: 0.77rem; color: var(--text-secondary); line-height: 1.4;">
+                                    Lista formal assinável com protocolo, docente, escola, turma/turno e data/hora de confirmação.
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="exportOfficialAttendanceAtaPDF()" style="width: 100%; justify-content: center; font-size: 0.76rem;">
+                                <i class="fas fa-print"></i> Gerar Ata Assinável (PDF)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 1. RELATÓRIO COMPARATIVO DA REDE (RAIO-X POR ESCOLA) -->
                 <div class="strategic-section-card">
                     <div class="strategic-section-header">
@@ -2191,6 +2261,39 @@
                                 <tr><td colspan="8" style="padding: 24px; color: var(--text-secondary);">Carregando comparativo...</td></tr>
                             </tbody>
                             <tfoot id="schoolComparisonTableFoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 1B. ANÁLISE POR ANO ESCOLAR (1º AO 5º ANO / ED. INFANTIL / EJA) -->
+                <div class="strategic-section-card">
+                    <div class="strategic-section-header">
+                        <div>
+                            <h3><i class="fas fa-graduation-cap text-primary"></i> Análise por Ano Escolar / Etapa (Currículo 2027)</h3>
+                            <p>Cruzamento de Adequação de Conteúdos, Tempo de Aula e Aproveitamento dos Alunos por ano/etapa de atuação.</p>
+                        </div>
+                        <span id="gradeComparisonBadge" class="badge-status badge-approved" style="font-size: 0.74rem;">0 etapas</span>
+                    </div>
+
+                    <div style="position: relative; height: 280px; width: 100%;">
+                        <canvas id="chartGradeComparison"></canvas>
+                    </div>
+
+                    <div class="heatmap-table-wrap">
+                        <table class="heatmap-table">
+                            <thead>
+                                <tr>
+                                    <th>Ano / Etapa Escolar</th>
+                                    <th>Respostas</th>
+                                    <th title="Sempre + Na maioria das vezes">Adequação Conteúdos</th>
+                                    <th title="Sim, foi suficiente">Tempo Suficiente</th>
+                                    <th title="Excelente + Bom">Aproveitamento</th>
+                                    <th>Índice da Etapa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradeComparisonTableBody">
+                                <tr><td colspan="6" style="padding: 20px; color: var(--text-secondary);">Carregando análise por etapa...</td></tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -2754,6 +2857,7 @@
                 await setDoc(doc(db, "configuracoes", "status_avaliacao"), payload);
                 evaluationStatusState = payload;
                 updateEvaluationStatusButtonUI();
+                logAdminAudit(vaiFechar ? 'Fechou Avaliação' : 'Reabriu Avaliação', vaiFechar ? `Mensagem: ${novaMensagem.slice(0, 80)}` : 'Recebimento de respostas reaberto');
                 alert(vaiFechar
                     ? "Avaliação ENCERRADA com sucesso!\n\nO formulário não aceita mais novas respostas."
                     : "Avaliação REABERTA com sucesso!\n\nOs professores já podem enviar respostas novamente."
@@ -2924,6 +3028,7 @@
                     } catch (e) {}
                 }
                 item.escola = novaEscola;
+                logAdminAudit('Editou Escola', `${item.professor || 'Docente'}: ${atual} → ${novaEscola}`);
                 updateKPIs();
                 filterTable();
                 renderExecutiveCharts();
@@ -3086,6 +3191,7 @@
                 filterTable();
                 renderExecutiveCharts();
                 renderQualitativeAnswers();
+                logAdminAudit('Excluiu Avaliação', `${prof} (${escola}) — Protocolo ${protocolo}`);
 
                 alert(`Avaliação de ${prof} excluída com sucesso!`);
             } catch (err) {
@@ -4673,6 +4779,7 @@
                     updatedAt: now,
                     updatedBy: userEmail
                 });
+                logAdminAudit('Atualizou Matriz de Questões', `Total de ${currentQuestionsData.length} questões salvas na nuvem`);
                 updateCloudLastUpdatedUI(now, userEmail);
             } catch (err) {
                 console.warn("Aviso ao gravar no Firestore:", err);
@@ -5117,7 +5224,366 @@
                     scNames.map(sc => `<option value="${escapeHtml(sc)}">${escapeHtml(sc)}</option>`).join('');
                 if (prev && scNames.includes(prev)) filterSel.value = prev;
             }
+            const dossierSel = document.getElementById('dossierSchoolSelect');
+            if (dossierSel) {
+                const prevD = dossierSel.value;
+                const scNames = schoolsStats.map(s => s.school);
+                dossierSel.innerHTML = `<option value="">Selecione a Escola...</option>` +
+                    scNames.map(sc => `<option value="${escapeHtml(sc)}">${escapeHtml(sc)}</option>`).join('');
+                if (prevD && scNames.includes(prevD)) dossierSel.value = prevD;
+                else if (scNames.length > 0 && !prevD) dossierSel.value = scNames[0];
+            }
             renderPlanningDemandsList();
+            if (typeof renderGradeLevelAnalysis === 'function') renderGradeLevelAnalysis();
+        };
+
+        // =========================================================================
+        // ANÁLISE POR ANO ESCOLAR, DOSSIÊ POR ESCOLA, CADERNO BOAS PRÁTICAS & ATA
+        // =========================================================================
+        function renderGradeLevelAnalysis() {
+            const tbody = document.getElementById('gradeComparisonTableBody');
+            const badge = document.getElementById('gradeComparisonBadge');
+            const ctx = document.getElementById('chartGradeComparison')?.getContext('2d');
+            if (!tbody) return;
+
+            const list = (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0) ? currentQuestionsData : DEFAULT_QUESTIONS_DATA;
+            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const safeStr = (val) => Array.isArray(val) ? val.join(' ').trim() : String(val || '').trim();
+            const findKey = (pred, fb) => (list.find(pred)?.key || fb);
+
+            const kAdequacao = findKey(q => q.type === 'radio' && norm(q.title).includes('adequados'), 'q2');
+            const kTempo = findKey(q => q.type === 'radio' && norm(q.title).includes('tempo'), 'q3');
+            const kAprov = findKey(q => q.type === 'radio' && norm(q.title).includes('aproveitamento'), 'q8');
+
+            const isPosAdeq = (v) => { const n = norm(v); return n.includes('sempre') || n.includes('maioria'); };
+            const isPosTempo = (v) => { const n = norm(v); return n.startsWith('sim') || n.includes('foi suficiente') && !n.includes('nao'); };
+            const isPosAprov = (v) => { const n = norm(v); return n.includes('excelente') || n.includes('bom'); };
+
+            const gradeMap = {};
+            allAvaliacoes.forEach(a => {
+                let g = (a.ano || '').toUpperCase().trim();
+                if (!g && a.turmas) {
+                    const m = a.turmas.toUpperCase().match(/(1º\s*AO\s*5º\s*ANO|6º\s*AO\s*9º\s*ANO|[1-9]º\s*ANO|EDUCAÇÃO\s*INFANTIL|EJA)/);
+                    if (m) g = m[1].replace(/\s+/g, ' ');
+                }
+                if (!g) g = 'NÃO INFORMADO';
+                if (!gradeMap[g]) gradeMap[g] = [];
+                gradeMap[g].push(a);
+            });
+
+            const calcRate = (arr, qKey, checker) => {
+                let valid = 0, pos = 0;
+                arr.forEach(a => {
+                    const val = a.respostas?.[qKey];
+                    if (val !== undefined && val !== null && safeStr(val) !== '') {
+                        valid++;
+                        if (checker(val)) pos++;
+                    }
+                });
+                return valid > 0 ? Math.round((pos / valid) * 100) : null;
+            };
+
+            const gradeOrder = ['EDUCAÇÃO INFANTIL', '1º ANO', '2º ANO', '3º ANO', '4º ANO', '5º ANO', '1º AO 5º ANO', '6º AO 9º ANO', 'EJA', 'OUTRO', 'NÃO INFORMADO'];
+            const grades = Object.keys(gradeMap).sort((a, b) => {
+                const ia = gradeOrder.indexOf(a), ib = gradeOrder.indexOf(b);
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return a.localeCompare(b, 'pt-BR');
+            }).map(grade => {
+                const arr = gradeMap[grade];
+                const adeq = calcRate(arr, kAdequacao, isPosAdeq);
+                const tempo = calcRate(arr, kTempo, isPosTempo);
+                const aprov = calcRate(arr, kAprov, isPosAprov);
+                const vals = [adeq, tempo, aprov].filter(v => v !== null);
+                const avg = vals.length > 0 ? Math.round(vals.reduce((s, x) => s + x, 0) / vals.length) : null;
+                return { grade, count: arr.length, adeq, tempo, aprov, avg };
+            });
+
+            if (badge) badge.textContent = `${grades.length} ${grades.length === 1 ? 'etapa' : 'etapas'}`;
+
+            if (grades.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="padding: 20px; color: var(--text-secondary);">Sem dados suficientes para análise por etapa.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = grades.map(g => `
+                <tr>
+                    <td><strong>${escapeHtml(g.grade)}</strong></td>
+                    <td><strong>${g.count}</strong></td>
+                    <td>${heatPillHtml(g.adeq)}</td>
+                    <td>${heatPillHtml(g.tempo)}</td>
+                    <td>${heatPillHtml(g.aprov)}</td>
+                    <td>${heatPillHtml(g.avg)}</td>
+                </tr>
+            `).join('');
+
+            if (ctx && typeof Chart !== 'undefined') {
+                if (chartInstances.gradeComparison) chartInstances.gradeComparison.destroy();
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const txtColor = isDark ? '#e2e8f0' : '#334155';
+                const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+                chartInstances.gradeComparison = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: grades.map(g => g.grade),
+                        datasets: [
+                            { label: 'Adequação de Conteúdos', data: grades.map(g => g.adeq || 0), backgroundColor: '#383d7f', borderRadius: 4 },
+                            { label: 'Tempo Suficiente', data: grades.map(g => g.tempo || 0), backgroundColor: '#f59e0b', borderRadius: 4 },
+                            { label: 'Aproveitamento dos Alunos', data: grades.map(g => g.aprov || 0), backgroundColor: '#10b981', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 12, font: { size: 11 } } },
+                            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y}%` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: txtColor, font: { size: 11, weight: '600' } }, grid: { display: false } },
+                            y: { beginAtZero: true, max: 100, ticks: { color: txtColor, callback: v => v + '%' }, grid: { color: gridCol } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 1. Dossiê Individual por Escola (PDF para Diretoras)
+        window.exportSchoolDossierPDF = () => {
+            const sel = document.getElementById('dossierSchoolSelect');
+            const targetSchool = (sel?.value || '').toUpperCase().trim();
+            if (!targetSchool) {
+                alert('Selecione uma escola para gerar o Dossiê Individual.');
+                return;
+            }
+            const analytics = window._lastStrategicAnalytics || computeStrategicAnalytics();
+            const scStat = analytics.schoolsStats.find(s => s.school === targetSchool);
+            const net = analytics.networkAvg;
+            const keys = analytics.keys;
+            const safeStr = (val) => Array.isArray(val) ? val.join(', ').trim() : String(val || '').trim();
+            const schoolItems = allAvaliacoes.filter(a => (a.escola || '').toUpperCase().trim() === targetSchool);
+
+            const fmt = (v) => (v === null || v === undefined) ? '-' : (v + '%');
+            const deltaHtml = (sv, nv) => {
+                if (sv === null || nv === null || sv === undefined || nv === undefined) return '-';
+                const diff = sv - nv;
+                const color = diff >= 0 ? '#059669' : '#dc2626';
+                return `<span style="color:${color};font-weight:700;">${diff >= 0 ? '+' : ''}${diff} p.p.</span>`;
+            };
+
+            const listQuotes = (qKey, emptyMsg) => {
+                const rows = schoolItems.map(a => ({ p: a.professor || 'Docente', t: safeStr(a.respostas?.[qKey]) })).filter(x => x.t);
+                if (rows.length === 0) return `<p style="font-size:11.5px;color:#64748b;">${emptyMsg}</p>`;
+                return rows.map(r => `<div style="border-left:3px solid #383d7f;background:#f8fafc;padding:7px 10px;margin-bottom:6px;font-size:11.5px;"><strong>${escapeHtml(r.p)}:</strong> ${escapeHtml(r.t)}</div>`).join('');
+            };
+
+            const win = window.open('', '_blank', 'width=980,height=800');
+            if (!win) { alert('Permita pop-ups para gerar o Dossiê da Escola.'); return; }
+
+            const css = 'body{font-family:Arial,sans-serif;color:#1e293b;margin:22px;line-height:1.45;}h1{font-size:17px;color:#383d7f;margin:0 0 3px;}h2{font-size:13.5px;color:#012c3d;border-bottom:2px solid #383d7f;padding-bottom:4px;margin:18px 0 10px;}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;}th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:center;}th{background:#eff6ff;color:#1e3a8a;font-size:11px;text-transform:uppercase;}@media print{.no-print{display:none;}}';
+            const htmlDoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Dossiê EDM 2026 — ' + escapeHtml(targetSchool) + '</title><style>' + css + '<' + '/style><' + '/head><body>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #383d7f;padding-bottom:10px;margin-bottom:14px;">' +
+                '<div><h1>Dossiê Pedagógico Individual — ' + escapeHtml(targetSchool) + '</h1><div style="font-size:11.5px;color:#475569;">Secretaria Municipal de Educação de Batatais • Avaliação Anual EDM 2026</div></div>' +
+                '<div style="text-align:right;font-size:11px;color:#64748b;">Emitido em: ' + new Date().toLocaleString('pt-BR') + '<br>Respostas da unidade: <strong>' + schoolItems.length + '</strong></div></div>' +
+                '<h2>1. Comparativo: ' + escapeHtml(targetSchool) + ' × Média Geral da Rede Municipal</h2>' +
+                '<table><thead><tr><th style="text-align:left;">Indicador Pedagógico</th><th>' + escapeHtml(targetSchool) + '</th><th>Média da Rede</th><th>Diferença</th></tr></thead><tbody>' +
+                '<tr><td style="text-align:left;font-weight:700;">Planejamento das Aulas</td><td><strong>' + fmt(scStat?.plan) + '</strong></td><td>' + fmt(net.plan) + '</td><td>' + deltaHtml(scStat?.plan, net.plan) + '</td></tr>' +
+                '<tr><td style="text-align:left;font-weight:700;">Propostas e Metodologias</td><td><strong>' + fmt(scStat?.met) + '</strong></td><td>' + fmt(net.met) + '</td><td>' + deltaHtml(scStat?.met, net.met) + '</td></tr>' +
+                '<tr><td style="text-align:left;font-weight:700;">Aproveitamento dos Alunos</td><td><strong>' + fmt(scStat?.aprov) + '</strong></td><td>' + fmt(net.aprov) + '</td><td>' + deltaHtml(scStat?.aprov, net.aprov) + '</td></tr>' +
+                '<tr><td style="text-align:left;font-weight:700;">Segurança e Preparo Docente</td><td><strong>' + fmt(scStat?.seg) + '</strong></td><td>' + fmt(net.seg) + '</td><td>' + deltaHtml(scStat?.seg, net.seg) + '</td></tr>' +
+                '<tr><td style="text-align:left;font-weight:700;">Intenção de Continuidade em 2027</td><td><strong>' + fmt(scStat?.cont) + '</strong></td><td>' + fmt(net.cont) + '</td><td>' + deltaHtml(scStat?.cont, net.cont) + '</td></tr>' +
+                '<tr style="background:#eff6ff;font-weight:800;"><td style="text-align:left;">ÍNDICE GERAL DA UNIDADE</td><td>' + fmt(scStat?.avg) + '</td><td>' + fmt(net.avg) + '</td><td>' + deltaHtml(scStat?.avg, net.avg) + '</td></tr>' +
+                '</tbody></table>' +
+                '<h2>2. Principais Desafios Relatados na Unidade</h2>' + listQuotes(keys.desafios, 'Nenhum desafio registrado.') +
+                '<h2>3. Demandas de Recursos, Materiais e Formação (2027)</h2>' + listQuotes(keys.necessidades, 'Nenhuma demanda registrada.') +
+                '<h2>4. Sugestões e Mudanças Propostas para 2027</h2>' + listQuotes(keys.mudancas, 'Nenhuma sugestão registrada.') +
+                '<div class="no-print" style="margin-top:20px;text-align:center;"><button onclick="window.print()" style="padding:10px 22px;background:#383d7f;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar PDF</button></div>' +
+                '<' + '/body><' + '/html>';
+            win.document.write(htmlDoc);
+            win.document.close();
+        };
+
+        // 2. Caderno de Boas Práticas & Cápsula do Tempo 2026 (PDF e DOCX)
+        function collectGoodPracticesAndCapsuleData() {
+            const list = (Array.isArray(currentQuestionsData) && currentQuestionsData.length > 0) ? currentQuestionsData : DEFAULT_QUESTIONS_DATA;
+            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const safeStr = (val) => Array.isArray(val) ? val.join(', ').trim() : String(val || '').trim();
+            const findKey = (pred, fb) => (list.find(pred)?.key || fb);
+
+            const kSucesso = findKey(q => q.type === 'text' && norm(q.title).includes('maior sucesso'), 'q7');
+            const kRealizou = findKey(q => q.type === 'text' && (norm(q.title).includes('realizou bem') || norm(q.title).includes('trajetoria')), 'q17');
+            const kCapsula = findKey(q => q.type === 'text' && (norm(q.title).includes('capsula') || norm(q.title).includes('definiria sua experiencia')), 'q21');
+
+            const sorted = [...allAvaliacoes].sort((a, b) => (a.escola || '').localeCompare(b.escola || '', 'pt-BR') || (a.professor || '').localeCompare(b.professor || '', 'pt-BR'));
+            return {
+                sucessos: sorted.map(a => ({ prof: a.professor || 'Docente', escola: (a.escola || '-').toUpperCase(), turmas: a.turmas || '', texto: safeStr(a.respostas?.[kSucesso]) })).filter(x => x.texto),
+                fortes: sorted.map(a => ({ prof: a.professor || 'Docente', escola: (a.escola || '-').toUpperCase(), turmas: a.turmas || '', texto: safeStr(a.respostas?.[kRealizou]) })).filter(x => x.texto),
+                capsula: sorted.map(a => ({ prof: a.professor || 'Docente', escola: (a.escola || '-').toUpperCase(), turmas: a.turmas || '', texto: safeStr(a.respostas?.[kCapsula]) })).filter(x => x.texto)
+            };
+        }
+
+        window.exportGoodPracticesAndCapsulePDF = () => {
+            const data = collectGoodPracticesAndCapsuleData();
+            const renderSection = (arr, color) => arr.length === 0
+                ? '<p style="font-size:12px;color:#64748b;">Nenhum relato registrado nesta seção.</p>'
+                : arr.map(it => `<div style="border-left:3.5px solid ${color};background:#f8fafc;border-radius:6px;padding:9px 12px;margin-bottom:8px;page-break-inside:avoid;"><div style="font-size:11px;color:#475569;margin-bottom:3px;"><strong style="color:#012c3d;">${escapeHtml(it.prof)}</strong> • <strong>${escapeHtml(it.escola)}</strong> ${it.turmas ? '• ' + escapeHtml(it.turmas) : ''}</div><div style="font-size:12px;color:#1e293b;">"${escapeHtml(it.texto)}"</div></div>`).join('');
+
+            const win = window.open('', '_blank', 'width=980,height=800');
+            if (!win) { alert('Permita pop-ups para gerar o Caderno de Boas Práticas.'); return; }
+            const css = 'body{font-family:Arial,sans-serif;color:#1e293b;margin:24px;line-height:1.5;}h1{font-size:18px;color:#383d7f;margin:0 0 4px;}h2{font-size:14px;color:#012c3d;border-bottom:2px solid #383d7f;padding-bottom:4px;margin:22px 0 10px;}@media print{.no-print{display:none;}}';
+            const htmlDoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Caderno de Boas Práticas & Cápsula do Tempo — EDM 2026</title><style>' + css + '<' + '/style><' + '/head><body>' +
+                '<div style="border-bottom:2.5px solid #383d7f;padding-bottom:10px;margin-bottom:16px;">' +
+                '<h1>Caderno de Boas Práticas & Cápsula do Tempo — EDM 2026</h1>' +
+                '<div style="font-size:12px;color:#475569;">Secretaria Municipal de Educação de Batatais • Compilado Oficial para o 1º Encontro Formativo de 2027 • Gerado em ' + new Date().toLocaleDateString('pt-BR') + '</div></div>' +
+                '<h2>1. Experiências e Atividades de Maior Sucesso (' + data.sucessos.length + ')</h2>' + renderSection(data.sucessos, '#10b981') +
+                '<h2>2. Pontos Fortes e Reflexões da Prática Docente (' + data.fortes.length + ')</h2>' + renderSection(data.fortes, '#383d7f') +
+                '<h2>3. Mural da Cápsula do Tempo para 2027 (' + data.capsula.length + ')</h2>' + renderSection(data.capsula, '#f59e0b') +
+                '<div class="no-print" style="margin-top:20px;text-align:center;"><button onclick="window.print()" style="padding:10px 22px;background:#383d7f;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar PDF</button></div>' +
+                '<' + '/body><' + '/html>';
+            win.document.write(htmlDoc);
+            win.document.close();
+        };
+
+        window.exportGoodPracticesAndCapsuleDOCX = async () => {
+            const data = collectGoodPracticesAndCapsuleData();
+            const dateSlug = new Date().toISOString().slice(0, 10);
+            try {
+                const docxLib = await ensureDocxLibraryLoaded();
+                const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle, ShadingType } = docxLib;
+                const children = [
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: 'SECRETARIA MUNICIPAL DE EDUCAÇÃO DE BATATAIS', bold: true, size: 22, color: '383D7F', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: 'CADERNO DE BOAS PRÁTICAS & CÁPSULA DO TEMPO — EDM 2026', bold: true, size: 26, color: '012C3D', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 220 }, border: { bottom: { color: '383D7F', space: 6, style: BorderStyle.SINGLE, size: 12 } }, children: [new TextRun({ text: `Compilado Oficial da Rede Municipal • Emitido em ${new Date().toLocaleDateString('pt-BR')}`, size: 18, color: '475569', font: 'Calibri' })] })
+                ];
+
+                const addSection = (title, items, accentHex) => {
+                    children.push(new Paragraph({
+                        spacing: { before: 240, after: 120 },
+                        shading: { type: ShadingType.CLEAR, fill: 'EFF6FF' },
+                        border: { left: { color: accentHex, space: 8, style: BorderStyle.SINGLE, size: 18 } },
+                        children: [new TextRun({ text: ` ${title} (${items.length})`, bold: true, size: 22, color: '012C3D', font: 'Calibri' })]
+                    }));
+                    if (items.length === 0) {
+                        children.push(new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text: 'Nenhum relato registrado nesta seção.', italics: true, size: 19, color: '64748B', font: 'Calibri' })] }));
+                        return;
+                    }
+                    items.forEach(it => {
+                        children.push(
+                            new Paragraph({
+                                spacing: { before: 100, after: 30 },
+                                children: [
+                                    new TextRun({ text: `${it.prof} `, bold: true, size: 20, color: '383D7F', font: 'Calibri' }),
+                                    new TextRun({ text: `• ${it.escola}${it.turmas ? ' • ' + it.turmas : ''}`, size: 18, color: '64748B', font: 'Calibri' })
+                                ]
+                            }),
+                            new Paragraph({
+                                indent: { left: 220 },
+                                spacing: { after: 100 },
+                                children: [new TextRun({ text: `"${it.texto}"`, size: 20, color: '1E293B', font: 'Calibri' })]
+                            })
+                        );
+                    });
+                };
+
+                addSection('1. Experiências e Atividades de Maior Sucesso', data.sucessos, '10B981');
+                addSection('2. Pontos Fortes da Prática Docente', data.fortes, '383D7F');
+                addSection('3. Mural da Cápsula do Tempo para 2027', data.capsula, 'F59E0B');
+
+                const docObj = new Document({ sections: [{ properties: { page: { margin: { top: 900, right: 900, bottom: 900, left: 900 } } }, children }] });
+                const blob = await Packer.toBlob(docObj);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Caderno_Boas_Praticas_Capsula_EDM_2026_${dateSlug}.docx`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                alert('Erro ao gerar DOCX: ' + (err.message || err));
+            }
+        };
+
+        // 3. Ata Oficial de Presença do Encontro (PDF Assinável)
+        window.exportOfficialAttendanceAtaPDF = () => {
+            const sorted = [...allAvaliacoes].sort((a, b) => (a.escola || '').localeCompare(b.escola || '', 'pt-BR') || (a.professor || '').localeCompare(b.professor || '', 'pt-BR'));
+            const rowsHtml = sorted.map((a, i) => {
+                const dt = a.createdAt ? new Date(a.createdAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : (a.dataAvaliacao || '-');
+                return `<tr><td>${i + 1}</td><td style="font-family:monospace;font-size:10.5px;">${escapeHtml(a.protocolo || '-')}</td><td style="text-align:left;font-weight:700;">${escapeHtml(a.professor || '-')}</td><td style="text-align:left;">${escapeHtml((a.escola || '-').toUpperCase())}</td><td>${escapeHtml(a.turmas || '-')}</td><td>${escapeHtml(dt)}</td></tr>`;
+            }).join('') || '<tr><td colspan="6">Nenhuma presença registrada.</td></tr>';
+
+            const win = window.open('', '_blank', 'width=1024,height=800');
+            if (!win) { alert('Permita pop-ups para gerar a Ata Oficial de Presença.'); return; }
+            const css = '@page{size:A4 landscape;margin:14mm;}body{font-family:Arial,sans-serif;color:#1e293b;margin:16px;font-size:11px;}h1{font-size:16px;color:#383d7f;margin:0 0 3px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #94a3b8;padding:5px 7px;text-align:center;}th{background:#383d7f;color:#fff;font-size:10.5px;text-transform:uppercase;}.sigs{display:flex;justify-content:space-around;gap:40px;margin-top:38px;page-break-inside:avoid;}.sig{flex:1;max-width:280px;border-top:1px solid #0f172a;text-align:center;padding-top:5px;font-weight:700;font-size:11px;}@media print{.no-print{display:none;}}';
+            const htmlDoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Ata Oficial de Presença — Encontro EDM 2026</title><style>' + css + '<' + '/style><' + '/head><body>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #383d7f;padding-bottom:8px;">' +
+                '<div><h1>ATA OFICIAL DE PRESENÇA — ENCONTRO FORMATIVO EDM 2026</h1><div style="font-size:11px;color:#475569;">Prefeitura Municipal da Estância Turística de Batatais • Secretaria Municipal de Educação</div></div>' +
+                '<div style="text-align:right;font-size:10.5px;color:#475569;">Total de Presenças Confirmadas: <strong>' + sorted.length + '</strong><br>Emitido em: ' + new Date().toLocaleString('pt-BR') + '</div></div>' +
+                '<table><thead><tr><th style="width:32px;">#</th><th>Protocolo</th><th style="text-align:left;">Professor(a)</th><th style="text-align:left;">Unidade Escolar</th><th>Ano / Turma / Turno</th><th>Data / Hora Confirmação</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+                '<div class="sigs"><div class="sig">Coordenação de Educação Digital e Midiática</div><div class="sig">Secretaria Municipal de Educação de Batatais</div></div>' +
+                '<div class="no-print" style="margin-top:20px;text-align:center;"><button onclick="window.print()" style="padding:10px 22px;background:#383d7f;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Salvar Ata em PDF</button></div>' +
+                '<' + '/body><' + '/html>';
+            win.document.write(htmlDoc);
+            win.document.close();
+        };
+
+        // =========================================================================
+        // HISTÓRICO DE ALTERAÇÕES ADMINISTRATIVAS (LOG DE AUDITORIA)
+        // =========================================================================
+        window.logAdminAudit = async (action, details = '') => {
+            try {
+                const userEmail = auth.currentUser?.email || sessionStorage.getItem('edm_admin_email') || localStorage.getItem('edm_admin_email') || 'admin';
+                const auditRef = doc(db, "configuracoes", "audit_log");
+                let entries = [];
+                try {
+                    const snap = await getDoc(auditRef);
+                    if (snap.exists() && Array.isArray(snap.data()?.entries)) {
+                        entries = snap.data().entries;
+                    }
+                } catch (e) {}
+                entries.unshift({
+                    at: new Date().toISOString(),
+                    user: userEmail,
+                    action: String(action || ''),
+                    details: String(details || '')
+                });
+                await setDoc(auditRef, { entries: entries.slice(0, 100), updatedAt: new Date().toISOString() });
+            } catch (e) {
+                console.warn("Aviso ao gravar log de auditoria:", e);
+            }
+        };
+
+        window.openAuditLogModal = async () => {
+            if (typeof window.isAdminRole === 'function' && !window.isAdminRole()) {
+                alert('O histórico de auditoria é exclusivo para administradores.');
+                return;
+            }
+            const modal = document.getElementById('modalAuditLog');
+            const body = document.getElementById('auditLogModalBody');
+            if (!modal || !body) return;
+            modal.style.display = 'block';
+            body.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Carregando histórico de auditoria...</div>`;
+            try {
+                const snap = await getDoc(doc(db, "configuracoes", "audit_log"));
+                const entries = (snap.exists() && Array.isArray(snap.data()?.entries)) ? snap.data().entries : [];
+                if (entries.length === 0) {
+                    body.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text-secondary);"><i class="fas fa-shield-halved" style="font-size:2rem;margin-bottom:8px;display:block;color:var(--primary-color);"></i>Nenhuma alteração administrativa registrada ainda.</div>`;
+                    return;
+                }
+                body.innerHTML = `<div class="heatmap-table-wrap" style="margin-top:0;"><table class="heatmap-table"><thead><tr><th>Data / Hora</th><th>Usuário</th><th>Ação</th><th style="text-align:left;">Detalhes</th></tr></thead><tbody>` +
+                    entries.map(e => {
+                        const dt = e.at ? new Date(e.at).toLocaleString('pt-BR') : '-';
+                        return `<tr><td style="white-space:nowrap;font-size:0.76rem;">${escapeHtml(dt)}</td><td style="font-size:0.78rem;">${escapeHtml(e.user || '-')}</td><td><span class="badge-status badge-approved" style="font-size:0.7rem;">${escapeHtml(e.action || '-')}</span></td><td style="text-align:left;font-size:0.78rem;">${escapeHtml(e.details || '-')}</td></tr>`;
+                    }).join('') + `</tbody></table></div>`;
+            } catch (err) {
+                body.innerHTML = `<div style="color:#dc2626;padding:16px;">Erro ao carregar auditoria: ${escapeHtml(err.message || err)}</div>`;
+            }
+        };
+
+        window.closeAuditLogModal = () => {
+            const modal = document.getElementById('modalAuditLog');
+            if (modal) modal.style.display = 'none';
         };
 
         window.exportStrategicPlanningPDF = () => {
@@ -5777,6 +6243,7 @@
                     updatedBy: userEmail
                 });
                 activeCoordinatorKey = newKey;
+                logAdminAudit('Alterou Chave de Consulta', 'Nova chave de acesso somente leitura configurada');
                 alert(`Chave de Consulta salva com sucesso!\n\nNova chave: ${newKey}\n\nQuem entrar com esta chave verá apenas os Espelhos e Relatórios (sem permissão de excluir ou editar).`);
             } catch (err) {
                 console.error("Erro ao salvar chave de consulta:", err);
@@ -7089,6 +7556,27 @@
             <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
                 <button type="button" class="btn btn-secondary" onclick="closeRascunhosModal()">Fechar</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal de Histórico de Alterações (Log de Auditoria — Admin) -->
+    <div id="modalAuditLog" class="modal-details" style="display: none;">
+        <div class="modal-details-card" style="max-width: 820px;">
+            <div class="modal-details-header">
+                <div class="modal-title-wrap">
+                    <div class="modal-icon-badge" style="background: rgba(56, 61, 127, 0.12); color: var(--primary-color); border: 1px solid rgba(56, 61, 127, 0.25);">
+                        <i class="fas fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800;">Histórico de Alterações (Auditoria)</h2>
+                        <span style="font-size: 0.78rem; color: var(--text-secondary);">Últimas 100 ações administrativas registradas na nuvem</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeAuditLogModal()" title="Fechar" aria-label="Fechar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="auditLogModalBody" style="max-height: 65vh; overflow-y: auto; padding-top: 10px;"></div>
         </div>
     </div>
 
