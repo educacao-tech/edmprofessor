@@ -1814,3 +1814,27 @@
             color: #ffffff;
             font-weight: 700;
         }
+
+/* =========================================================================
+   Skeleton Loading Animado (Performance Percebida)
+   ========================================================================= */
+@keyframes edmSkeletonShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+.skeleton-bar {
+    display: inline-block;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.16) 25%, rgba(148, 163, 184, 0.32) 50%, rgba(148, 163, 184, 0.16) 75%);
+    background-size: 200% 100%;
+    animation: edmSkeletonShimmer 1.35s ease-in-out infinite;
+    vertical-align: middle;
+}
+html[data-theme="dark"] .skeleton-bar {
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.12) 25%, rgba(148, 163, 184, 0.24) 50%, rgba(148, 163, 184, 0.12) 75%);
+    background-size: 200% 100%;
+}
+.skeleton-row td {
+    padding: 13px 12px !important;
+}

@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
     <link rel="stylesheet" href="css/respostas-admin.css?v=20261210">
     <link rel="stylesheet" href="batatais-theme.css?v=20261208">
     <script src="batatais-a11y.js?v=20261208" defer></script>
@@ -515,7 +515,7 @@
                         <label for="searchQualitativeText" style="display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary);">Buscar termos nas respostas:</label>
                         <div class="search-box">
                             <i class="fas fa-search"></i>
-                            <input type="search" id="searchQualitativeText" name="search_qual_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Ex: internet, formação, jogos, tablet, gestão..." oninput="renderQualitativeAnswers()">
+                            <input type="search" id="searchQualitativeText" name="search_qual_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Ex: internet, formação, jogos, tablet, gestão..." oninput="debouncedRenderQualitative()">
                         </div>
                     </div>
                 </div>
@@ -553,7 +553,7 @@
                 <div class="filters-bar">
                     <div class="search-box">
                         <i class="fas fa-search"></i>
-                        <input type="search" id="searchInput" name="search_eval_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Pesquisar por professor, e-mail ou protocolo..." oninput="filterTable()">
+                        <input type="search" id="searchInput" name="search_eval_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Pesquisar por professor, e-mail ou protocolo..." oninput="debouncedFilterTable()">
                     </div>
                     <select id="schoolFilter" class="school-filter-select" onchange="filterTable()">
                         <option value="">Todas as Escolas</option>
@@ -1393,68 +1393,148 @@
             q28: { bloco: "Bloco 6 – Perspectivas e Propostas para 2027", title: "28. Caso tenha marcado 'Não' ou 'Em dúvida', qual o principal motivo?" }
         };
 
-        // Carregar avaliações do Firestore
+        // Helpers de Performance: Debounce nas buscas, Skeleton Loading e Lazy Tab Rendering
+        let _filterTableTimer = null;
+        window.debouncedFilterTable = () => {
+            clearTimeout(_filterTableTimer);
+            _filterTableTimer = setTimeout(() => {
+                if (typeof window.filterTable === 'function') window.filterTable();
+            }, 180);
+        };
+
+        let _qualSearchTimer = null;
+        window.debouncedRenderQualitative = () => {
+            clearTimeout(_qualSearchTimer);
+            _qualSearchTimer = setTimeout(() => {
+                if (typeof window.renderQualitativeAnswers === 'function') window.renderQualitativeAnswers();
+            }, 180);
+        };
+
+        function buildTableSkeletonHTML(rows = 6) {
+            let html = '';
+            for (let i = 0; i < rows; i++) {
+                html += `<tr class="skeleton-row">
+                    <td><span class="skeleton-bar" style="width: 96px;"></span></td>
+                    <td><span class="skeleton-bar" style="width: 112px;"></span></td>
+                    <td><span class="skeleton-bar" style="width: 165px;"></span><br><span class="skeleton-bar" style="width: 120px; height: 9px; margin-top: 6px;"></span></td>
+                    <td><span class="skeleton-bar" style="width: 110px;"></span></td>
+                    <td><span class="skeleton-bar" style="width: 92px;"></span></td>
+                    <td><span class="skeleton-bar" style="width: 104px; height: 20px; border-radius: 999px;"></span></td>
+                    <td style="text-align: center;"><span class="skeleton-bar" style="width: 78px; height: 26px; border-radius: 8px;"></span></td>
+                </tr>`;
+            }
+            return html;
+        }
+
+        window._dataVersion = 0;
+        window._tabRenderedVersion = {};
+
+        function renderActiveTabOnly(tabName) {
+            const ver = window._dataVersion;
+            if (tabName === 'tabela') {
+                try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
+            } else if (tabName === 'graficos') {
+                try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
+            } else if (tabName === 'qualitativo') {
+                try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
+                try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState({ onlySelects: true }); } catch (e) {}
+                try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
+            } else if (tabName === 'planejamento') {
+                try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
+            } else if (tabName === 'avancado') {
+                try { if (typeof renderAdvancedAnalyticsTab === 'function') renderAdvancedAnalyticsTab(); } catch (e) { console.error("Erro em renderAdvancedAnalyticsTab:", e); }
+                try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState({ onlyRadar: true }); } catch (e) {}
+            } else if (tabName === 'adesao') {
+                try { if (typeof renderAdherenceManagementTab === 'function') renderAdherenceManagementTab(false); } catch (e) { console.error("Erro em renderAdherenceManagementTab:", e); }
+            } else if (tabName === 'questoes') {
+                try { renderQuestionsManagementUI(); } catch (e) { console.error("Erro em renderQuestionsManagementUI:", e); }
+            }
+            window._tabRenderedVersion[tabName] = ver;
+        }
+
+        function getActiveAdminTabName() {
+            const activePane = document.querySelector('.admin-tab-pane.active');
+            return activePane ? activePane.id.replace('pane-', '') : 'tabela';
+        }
+
+        // Carregar avaliações do Firestore (com Stale-While-Revalidate + Skeleton + Lazy Rendering)
         window.loadAvaliacoes = async () => {
             const tbody = document.getElementById('answersTbody');
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Atualizando dados...</td></tr>`;
+            const CACHE_KEY = 'edm_evals_cache_v1';
 
-            let loadedFromFirestore = false;
+            // 1. Stale-While-Revalidate: exibe snapshot da sessão imediatamente se disponível, ou Skeleton animado
+            let hydratedFromCache = false;
             try {
-                const snap = await getDocs(collection(db, "avaliacoes_2026"));
-                allAvaliacoes = [];
-                snap.forEach(docSnap => {
-                    const data = docSnap.data();
-                    allAvaliacoes.push({ id: docSnap.id, ...data });
-                });
-                loadedFromFirestore = true;
-            } catch (err) {
-                console.error("Erro ao carregar avaliacoes_2026 do Firestore:", err);
-                // Fallback para backup local no localStorage apenas se a leitura do Firestore falhar
-                const local = JSON.parse(localStorage.getItem('edm_avaliacoes_submetidas') || '[]');
-                allAvaliacoes = local;
+                const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+                if (cachedRaw) {
+                    const cached = JSON.parse(cachedRaw);
+                    if (Array.isArray(cached) && cached.length > 0) {
+                        allAvaliacoes = cached;
+                        window.allAvaliacoes = allAvaliacoes;
+                        window.resolveAdvancedKeys = resolveAdvancedKeys;
+                        window._dataVersion++;
+                        window._tabRenderedVersion = {};
+                        try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
+                        try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState(); } catch (e) {}
+                        try { if (typeof window.restoreSavedAdminTab === 'function') window.restoreSavedAdminTab(); } catch (e) {}
+                        try { updateKPIs(); } catch (e) {}
+                        renderActiveTabOnly(getActiveAdminTabName());
+                        hydratedFromCache = true;
+                    }
+                }
+            } catch (e) {}
+
+            if (!hydratedFromCache && tbody) {
+                tbody.innerHTML = buildTableSkeletonHTML(6);
             }
 
+            // 2. Busca paralela no Firestore (avaliações + matriz de questões + citações de ouro)
+            const fetchEvalsPromise = (async () => {
+                try {
+                    const snap = await getDocs(collection(db, "avaliacoes_2026"));
+                    const fresh = [];
+                    snap.forEach(docSnap => {
+                        fresh.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    return fresh;
+                } catch (err) {
+                    console.error("Erro ao carregar avaliacoes_2026 do Firestore:", err);
+                    return JSON.parse(localStorage.getItem('edm_avaliacoes_submetidas') || '[]');
+                }
+            })();
+
+            const [freshEvals] = await Promise.all([
+                fetchEvalsPromise,
+                (typeof window.loadQuestionsMatrix === 'function' ? window.loadQuestionsMatrix().catch(() => {}) : Promise.resolve()),
+                (typeof window.loadGoldQuotes === 'function' ? window.loadGoldQuotes().catch(() => {}) : Promise.resolve())
+            ]);
+
+            allAvaliacoes = freshEvals;
             // Ordenar do mais recente para o mais antigo
             allAvaliacoes.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
             window.allAvaliacoes = allAvaliacoes;
             window.resolveAdvancedKeys = resolveAdvancedKeys;
+            window._dataVersion++;
+            window._tabRenderedVersion = {};
 
-            // Garante que a matriz ativa de questões esteja sincronizada com o Firestore (para Espelho, CSV e Gráficos)
-            try {
-                if (typeof window.loadQuestionsMatrix === 'function') {
-                    await window.loadQuestionsMatrix();
-                }
-            } catch (e) {}
+            // Atualiza cache da sessão para abertura instantânea no próximo F5
+            try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(allAvaliacoes)); } catch (e) {}
 
-            // Renderiza cada seção de forma isolada para que um erro em gráficos nunca apague a tabela
+            // 3. Renderiza SOMENTE KPIs + aba ativa (Lazy Rendering: abas ocultas renderizam ao clicar)
             try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
             try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState(); } catch (e) {}
-            try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
-            try { filterTable(); } catch (e) { console.error("Erro em filterTable:", e); }
-            try { renderExecutiveCharts(); } catch (e) { console.error("Erro em renderExecutiveCharts:", e); }
-            try { if (typeof window.loadGoldQuotes === 'function') await window.loadGoldQuotes(); } catch (e) {}
-            try { if (typeof window.populateQualitativeQuestionSelect === 'function') window.populateQualitativeQuestionSelect(); } catch (e) {}
-            try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState({ onlySelects: true }); } catch (e) {}
-            try { renderQualitativeAnswers(); } catch (e) { console.error("Erro em renderQualitativeAnswers:", e); }
-            try { if (typeof renderStrategicPlanning2027 === 'function') renderStrategicPlanning2027(); } catch (e) { console.error("Erro em renderStrategicPlanning2027:", e); }
-            try { if (typeof renderAdvancedAnalyticsTab === 'function') renderAdvancedAnalyticsTab(); } catch (e) { console.error("Erro em renderAdvancedAnalyticsTab:", e); }
-            try { if (typeof window.restoreAdminSessionState === 'function') window.restoreAdminSessionState({ onlyRadar: true }); } catch (e) {}
-            try { if (typeof renderAdherenceManagementTab === 'function') renderAdherenceManagementTab(false); } catch (e) { console.error("Erro em renderAdherenceManagementTab:", e); }
             try { if (typeof window.restoreSavedAdminTab === 'function') window.restoreSavedAdminTab(); } catch (e) {}
+            try { updateKPIs(); } catch (e) { console.error("Erro em updateKPIs:", e); }
+            renderActiveTabOnly(getActiveAdminTabName());
 
-            // Atualiza contagem de avaliações em andamento (iniciadas não concluídas)
-            try {
-                const snapDrafts = await getDocs(collection(db, "rascunhos_avaliacoes_2026"));
-                const iniciadasEl = document.getElementById('iniciadasCount');
-                if (iniciadasEl) iniciadasEl.textContent = snapDrafts.size;
-            } catch (e) {}
-
-            // Sincroniza status Aberta/Fechada da avaliação
-            try {
-                if (typeof window.loadEvaluationStatusAdmin === 'function') {
-                    await window.loadEvaluationStatusAdmin();
-                }
-            } catch (e) {}
+            // 4. Atualizações leves em segundo plano (rascunhos e status aberta/fechada)
+            Promise.all([
+                getDocs(collection(db, "rascunhos_avaliacoes_2026")).then(snapDrafts => {
+                    const iniciadasEl = document.getElementById('iniciadasCount');
+                    if (iniciadasEl) iniciadasEl.textContent = snapDrafts.size;
+                }).catch(() => {}),
+                (typeof window.loadEvaluationStatusAdmin === 'function' ? window.loadEvaluationStatusAdmin().catch(() => {}) : Promise.resolve())
+            ]);
         };
 
         // =========================================================================
@@ -1601,6 +1681,9 @@
         }
 
         function updateKPIs() {
+            window._dataVersion = (window._dataVersion || 0) + 1;
+            window._tabRenderedVersion = {};
+            try { if (allAvaliacoes.length > 0) sessionStorage.setItem('edm_evals_cache_v1', JSON.stringify(allAvaliacoes)); } catch (e) {}
             document.getElementById('kpiTotal').textContent = allAvaliacoes.length;
             
             const presencasCount = allAvaliacoes.filter(a => a.presencaEncontro !== false).length;
@@ -2998,16 +3081,20 @@
             setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 350);
         };
 
+        let _docxLoadPromise = null;
         async function ensureDocxLibraryLoaded() {
             if (window.docx && window.docx.Document && window.docx.Packer) return window.docx;
-            return new Promise((resolve, reject) => {
+            if (_docxLoadPromise) return _docxLoadPromise;
+            _docxLoadPromise = new Promise((resolve, reject) => {
                 const script = document.createElement('script');
                 script.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
                 script.onload = () => (window.docx ? resolve(window.docx) : reject(new Error('Biblioteca docx indisponível')));
-                script.onerror = () => reject(new Error('Falha ao carregar biblioteca docx'));
+                script.onerror = () => { _docxLoadPromise = null; reject(new Error('Falha ao carregar biblioteca docx')); };
                 document.head.appendChild(script);
             });
+            return _docxLoadPromise;
         }
+        window.ensureDocxLibraryLoaded = ensureDocxLibraryLoaded;
 
         window.exportBlankQuestionsDOCX = async () => {
             const questions = await getActiveQuestionsForBlankExport();
@@ -3339,18 +3426,9 @@
             if (btn) btn.classList.add('active');
             if (pane) pane.classList.add('active');
 
-            if (tabName === 'graficos') {
-                renderExecutiveCharts();
-            } else if (tabName === 'planejamento') {
-                renderStrategicPlanning2027();
-            } else if (tabName === 'avancado') {
-                renderAdvancedAnalyticsTab();
-            } else if (tabName === 'adesao') {
-                renderAdherenceManagementTab(false);
-            } else if (tabName === 'qualitativo') {
-                renderQualitativeAnswers();
-            } else if (tabName === 'questoes') {
-                renderQuestionsManagementUI();
+            // Lazy Rendering: renderiza a aba somente se ainda não foi desenhada para a versão atual dos dados
+            if (window._tabRenderedVersion[tabName] !== window._dataVersion) {
+                renderActiveTabOnly(tabName);
             }
             if (typeof window.updateStickyQualitativeBar === 'function') {
                 window.updateStickyQualitativeBar();
@@ -5395,8 +5473,12 @@
         window.exportQualitativeSliceDOCX = async () => {
             const list = window._lastQualitativeFiltered || [];
             if (list.length === 0) { alert('Nenhuma resposta filtrada para exportar em Word.'); return; }
-            if (typeof window.docx === 'undefined') { alert('Biblioteca Word (.docx) não carregada. Recarregue a página.'); return; }
-            const { Document, Packer, Paragraph, TextRun, HeadingLevel } = window.docx;
+            let docxLib = window.docx;
+            if (!docxLib) {
+                try { docxLib = await ensureDocxLibraryLoaded(); } catch (e) {}
+            }
+            if (!docxLib) { alert('Biblioteca Word (.docx) não pôde ser carregada. Verifique sua conexão e tente novamente.'); return; }
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel } = docxLib;
             const qLabel = document.getElementById('selectQualitativeQ')?.selectedOptions?.[0]?.textContent || 'Questão Dissertativa';
             const children = [
                 new Paragraph({ text: 'Secretaria Municipal de Educação de Batatais • EDM 2026', heading: HeadingLevel.HEADING_1 }),

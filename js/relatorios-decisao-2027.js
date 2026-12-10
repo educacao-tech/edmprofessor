@@ -174,8 +174,12 @@
             window.exportStrategicDecisionReport2027DOCX = async () => {
                 const d = computeDecisionData();
                 if (!d) { alert('Nenhuma avaliação carregada para gerar o relatório.'); return; }
-                if (typeof window.docx === 'undefined') { alert('Biblioteca Word (.docx) não carregada. Recarregue a página.'); return; }
-                const { Document, Packer, Paragraph, TextRun, HeadingLevel } = window.docx;
+                let docxLib = window.docx;
+                if (!docxLib && typeof window.ensureDocxLibraryLoaded === 'function') {
+                    try { docxLib = await window.ensureDocxLibraryLoaded(); } catch (e) {}
+                }
+                if (!docxLib) { alert('Biblioteca Word (.docx) não pôde ser carregada. Verifique sua conexão e tente novamente.'); return; }
+                const { Document, Packer, Paragraph, TextRun, HeadingLevel } = docxLib;
 
                 const children = [
                     new Paragraph({ text: 'RELATÓRIO ESTRATÉGICO DE DECISÃO — PLANEJAMENTO EDM 2027', heading: HeadingLevel.HEADING_1 }),
