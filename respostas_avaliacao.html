@@ -8899,7 +8899,6 @@
                 `Muito obrigado pela parceria!`;
             try {
                 await navigator.clipboard.writeText(msg);
-                await navigator.clipboard.writeText(msg);
                 alert(`Lembrete de WhatsApp para ${nome || 'docente'} copiado! Basta colar na conversa.`);
             } catch (e) {
                 prompt('Copie a mensagem abaixo para o WhatsApp:', msg);
